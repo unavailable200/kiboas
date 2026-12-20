@@ -24,12 +24,12 @@ canvas{display:block;width:100vw;height:100vh;aspect-ratio:auto;cursor:crosshair
 </head>
 <body>
 <div class="shell">
-<canvas id="game" width="1280" height="720" aria-label="Jogo Kiboas Lavandaria"></canvas><div style="display:none"><canvas id="game" width="1280" height="720" aria-label="Jogo Kiboas Lavandaria"></canvas></div>
+<canvas id="game" width="1280" height="720" aria-label="Jogo Kiboas Lavandaria"></canvas>
 </div>
 <script>
 (()=>{
 const c=document.getElementById('game'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
-let running=true,muted=false,rep=100,served=0,seconds=480,last=0,frame=0,active=0,near=-1,complaint=0, directorX=-110,directorArrived=false,directorSpoken=false,shortyX=-100,shortyEntered=false,shortySpoken=false,shortyDir=1,milagresX=1370,milagresEntered=false,milagresTalkTick=0,maidX=190,fatX=-100,fatEntered=false,fatSleepTick=0,fatSleeping=false;
+let running=true,muted=false,rep=100,served=0,seconds=480,last=0,frame=0,active=0,near=-1,complaint=0, directorX=-110,directorArrived=false,directorSpoken=false,shortyX=-100,shortyEntered=false,shortySpoken=false,shortyDir=1,milagresX=1370,milagresEntered=false,milagresTalkTick=0,maidX=190,fatX=-100,fatEntered=false,fatSleepTick=0,fatSleeping=false,rapperX=-170,rapperEntered=false,rapperTalked=false,angolanX=1450,angolanEntered=false,angolanTalked=false;
 const player={x:610,y:520,dir:1};
 const guests=[
 {name:'Rui',job:'Receção',x:180,y:285,h:1.9,done:false,kind:'shirt'},
@@ -60,7 +60,7 @@ const guestLines=[
 ['Francisco, cozinha. Uma camisa limpa, se faz favor.','Isto encolheu três tamanhos! E ainda cheira a detergente barato.','A cozinha vai adorar este visual...']
 ];
 function say(text,who='Sra. Reformada'){
- if(!muted&&'speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';let voices=speechSynthesis.getVoices();let pool=voices.filter(x=>/pt-PT/i.test(x.lang));if(!pool.length)pool=voices.filter(x=>/^pt/i.test(x.lang));let female=/marta|reformada|adelina|dona|diretora|camareira/i.test(who);let maleNames=pool.filter(x=>/male|mascul|man|ant[oó]nio|antonio|daniel|jorge|ricardo|rui|jo[aã]o|pedro|tiago|miguel/i.test(x.name));let femaleNames=pool.filter(x=>/female|femin|woman|catarina|joana|luciana|maria|helena/i.test(x.name));let voiceList=female?(femaleNames.length?femaleNames:pool):(maleNames.length?maleNames:pool);let voiceIndex=({ 'Homem das comissões':0,'Milagres':1,'Rui':2,'Fred':3,'Rodrigo':4,'Francisco':5,'Tu':6 })[who]||0;let v=voiceList.length?voiceList[voiceIndex%voiceList.length]:null;if(v)u.voice=v;u.rate=who==='Milagres'?.94:who==='Homem das comissões'?1.08:who==='Sra. Reformada'?.78:1.0;u.pitch=who==='Sra. Reformada'?.58:female?1.16:who==='Milagres'?.72:who==='Homem das comissões'?.94:.88;speechSynthesis.speak(u)}
+ if(!muted&&'speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang=/Rapper/i.test(who)&&/Hello|please|uniform/i.test(text)?'en-GB':'pt-PT';let voices=speechSynthesis.getVoices();let pool=voices.filter(x=>/pt-PT/i.test(x.lang));if(!pool.length)pool=voices.filter(x=>/^pt/i.test(x.lang));let female=/marta|reformada|adelina|dona|diretora|camareira/i.test(who);let maleNames=pool.filter(x=>/male|mascul|man|ant[oó]nio|antonio|daniel|jorge|ricardo|rui|jo[aã]o|pedro|tiago|miguel/i.test(x.name));let femaleNames=pool.filter(x=>/female|femin|woman|catarina|joana|luciana|maria|helena/i.test(x.name));let voiceList=female?(femaleNames.length?femaleNames:pool):(maleNames.length?maleNames:pool);let voiceIndex=({ 'Homem das comissões':0,'Milagres':1,'Rui':2,'Fred':3,'Rodrigo':4,'Francisco':5,'Tu':6 })[who]||0;let v=voiceList.length?voiceList[voiceIndex%voiceList.length]:null;if(v)u.voice=v;u.rate=who==='Milagres'?.94:who==='Homem das comissões'?1.08:who==='Sra. Reformada'?.78:1.0;u.pitch=who==='Sra. Reformada'?.58:female?1.16:who==='Milagres'?.72:who==='Homem das comissões'?.94:.88;speechSynthesis.speak(u)}
 }
 function drawFloor(){ctx.fillStyle='#aeb8bb';ctx.fillRect(0,0,1280,720);ctx.strokeStyle='#929fa3';ctx.lineWidth=2;for(let y=0;y<720;y+=72){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1280,y);ctx.stroke()}for(let x=0;x<1280;x+=100){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,720);ctx.stroke()}ctx.fillStyle='#cbd3d4';ctx.fillRect(0,0,1280,135);ctx.fillStyle='#e7ecec';ctx.fillRect(0,0,1280,13);for(let x=70;x<1250;x+=180){ctx.fillStyle='#fff5cf';ctx.beginPath();ctx.arc(x,44,20,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e4b85c';ctx.fillRect(x-13,41,26,6)}}
 function door(x,label){ctx.fillStyle='#69432f';ctx.fillRect(x,75,155,250);ctx.fillStyle='#8c5a3b';ctx.fillRect(x+10,85,135,230);ctx.strokeStyle='#3d2c25';ctx.lineWidth=5;ctx.strokeRect(x,75,155,250);ctx.fillStyle='#d5b17d';ctx.fillRect(x+120,195,9,9);ctx.fillStyle='#f0e2c8';ctx.fillRect(x+25,115,105,42);ctx.fillStyle='#3e332a';ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.fillText(label,x+77,142)}
@@ -176,6 +176,27 @@ function drawHousekeepers(t){
  // pequenos balões para sugerir conversa entre elas
  ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText('bla bla',905,415);ctx.fillText('pois é!',975,395);
 }
+function drawRapper(x,y,t){
+ ctx.save();ctx.translate(x,y);ctx.scale(1.3,1.3);let b=Math.sin(t*.12)*3;
+ ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,0,31,8,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#151923';ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(-10,-30);ctx.lineTo(-12+b,-3);ctx.moveTo(10,-30);ctx.lineTo(12-b,-3);ctx.stroke();ctx.fillStyle='#101827';ctx.fillRect(-24,-5,20,7);ctx.fillRect(6,-5,20,7);
+ ctx.fillStyle='#171923';ctx.beginPath();ctx.roundRect(-27,-82,54,55,12);ctx.fill();
+ ctx.fillStyle='#75452f';ctx.beginPath();ctx.arc(0,-99,21,0,Math.PI*2);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(0,-106,22,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-24,-108,48,5);
+ ctx.fillStyle='#f0c64b';ctx.fillRect(-19,-76,38,5);ctx.strokeStyle='#f0c64b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-70);ctx.lineTo(0,-48);ctx.stroke();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-7,-100,4,0,Math.PI*2);ctx.arc(7,-100,4,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('RAPPER',0,17);ctx.restore();
+}
+function drawAngolan(x,y,t){
+ ctx.save();ctx.translate(x,y);ctx.scale(1.38,1.38);ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,0,30,8,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#142e58';ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(-9,-30);ctx.lineTo(-11,-3);ctx.moveTo(9,-30);ctx.lineTo(11,-3);ctx.stroke();ctx.fillStyle='#101b2c';ctx.fillRect(-22,-5,18,7);ctx.fillRect(5,-5,18,7);
+ ctx.fillStyle='#164b91';ctx.beginPath();ctx.roundRect(-24,-82,48,55,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-9,-81);ctx.lineTo(9,-81);ctx.lineTo(0,-54);ctx.closePath();ctx.fill();ctx.fillStyle='#d82032';ctx.beginPath();ctx.moveTo(-4,-81);ctx.lineTo(4,-81);ctx.lineTo(3,-54);ctx.lineTo(0,-49);ctx.lineTo(-3,-54);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#fff';ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.fillText('KIBOAS',0,-66);
+ ctx.fillStyle='#75452e';ctx.beginPath();ctx.arc(0,-100,20,0,Math.PI*2);ctx.fill();ctx.fillStyle='#15110f';ctx.beginPath();ctx.arc(0,-107,20,Math.PI,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-7,-101,4,0,Math.PI*2);ctx.arc(7,-101,4,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.fillText('GANGA DICA!',0,17);
+ ctx.save();ctx.translate(31,-55);ctx.rotate(-.25);ctx.fillStyle='#e9e9e9';ctx.fillRect(-7,-24,14,34);ctx.fillStyle='#c92635';ctx.fillRect(-7,-24,14,7);ctx.fillStyle='#333';ctx.fillRect(-3,-29,6,5);ctx.restore();
+ for(let i=0;i<9;i++){let p=(t*.04+i*.12)%1;ctx.globalAlpha=1-p;ctx.fillStyle='#e7f8ec';ctx.beginPath();ctx.arc(43+p*54,-67-p*21+Math.sin(t*.04+i)*5,4+p*7,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.restore();
+}
 function drawFatMan(x,y,t,sleeping){
  ctx.save();ctx.translate(x,y);ctx.scale(1.25,1.25);ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,0,43,9,0,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle='#283c51';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(-13,-34);ctx.lineTo(-16,-3);ctx.moveTo(13,-34);ctx.lineTo(17,-3);ctx.stroke();ctx.fillStyle='#202a34';ctx.fillRect(-28,-5,23,7);ctx.fillRect(9,-5,23,7);
@@ -237,6 +258,12 @@ function render(){ctx.clearRect(0,0,1280,720);drawFloor();
    if(milagresEntered&&!directorArrived){directorX+=2.1;if(directorX>=1080){directorX=1080;directorArrived=true;if(!directorSpoken){directorSpoken=true;say('Então, o que é que se passa aqui?! Que porcaria é esta?!','Diretora');}}}
  }
  if(shortyX>-100)drawShorty(shortyX,620,frame);
+ // Visitante rapper pede uma farda em inglês; a Sra. Reformada responde sem cerimónias.
+ if(running&&!rapperEntered){rapperX=Math.min(390,rapperX+2.3);if(rapperX>=390){rapperEntered=true;if(!rapperTalked){rapperTalked=true;say('Hello! I need a clean uniform, please. Do you have a shirt in my size?','Rapper');setTimeout(()=>say('Aqui fala-se português! Se não sabe falar português, vá pró caralho!','Sra. Reformada'),2200);}}}
+ if(rapperX>-160)drawRapper(rapperX,620,frame);
+ // Funcionário angolano chega de fato azul, gravata vermelha e spray.
+ if(running&&rapperEntered&&!angolanEntered){angolanX-=2.5;if(angolanX<=735){angolanX=735;angolanEntered=true;if(!angolanTalked){angolanTalked=true;say('Ganda dica! Vou pôr este fato a cheirar a milhões!','Sr. Angolano');}}}
+ if(angolanX<1440)drawAngolan(angolanX,620,frame);
  if(running&&Math.sin(frame*.025)>.91){let g=guests[4];if(g&&!g.done){ctx.globalAlpha=.5;ctx.fillStyle='#b8b8b8';ctx.beginPath();ctx.arc(g.x+25, g.y-108,7,0,Math.PI*2);ctx.arc(g.x+34,g.y-124,9,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}}
  if(milagresX<1360)drawMilagres(milagresX,620,frame);
  if(directorX>-110)drawDirector(directorX,620,frame);
@@ -249,7 +276,7 @@ function interact(){if(near>=0){let g=guests[near];say(guestLines[near][0],g.nam
 function move(dx,dy){if(!running)return;player.x=Math.max(35,Math.min(1240,player.x+dx));player.y=Math.max(220,Math.min(690,player.y+dy));player.dir=dx||player.dir}
 const keys={};window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='e')interact();if(k===' ')complain()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function loop(){if(running){let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(dx||dy){let n=Math.hypot(dx,dy);move(dx/n*3.1,dy/n*3.1)}}requestAnimationFrame(loop)}
-$('startBtn').onclick=()=>{directorX=-110;directorArrived=false;directorSpoken=false;shortyX=-100;shortyEntered=false;shortySpoken=false;shortyDir=1;milagresX=1370;milagresEntered=false;milagresTalkTick=0;maidX=190;fatX=-100;fatEntered=false;fatSleepTick=0;fatSleeping=false;refresh()};
+$('startBtn').onclick=()=>{directorX=-110;directorArrived=false;directorSpoken=false;shortyX=-100;shortyEntered=false;shortySpoken=false;shortyDir=1;milagresX=1370;milagresEntered=false;milagresTalkTick=0;maidX=190;fatX=-100;fatEntered=false;fatSleepTick=0;fatSleeping=false;rapperX=-170;rapperEntered=false;rapperTalked=false;angolanX=1450;angolanEntered=false;angolanTalked=false;refresh()};
 
 
 c.addEventListener('click',e=>{let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*1280/r.width,y=(e.clientY-r.top)*720/r.height;player.x=x;player.y=y});
