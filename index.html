@@ -37,7 +37,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;cursor:crosshair}
 <script>
 (()=>{
 const c=document.getElementById('game'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
-let running=false,muted=false,rep=100,served=0,seconds=480,last=0,frame=0,active=0,near=-1,complaint=0, directorX=-110,directorArrived=false,directorSpoken=false,shortyX=-100,shortyEntered=false,shortySpoken=false,shortyDir=1,milagresX=1370,milagresEntered=false,milagresTalkTick=0;
+let running=false,muted=false,rep=100,served=0,seconds=480,last=0,frame=0,active=0,near=-1,complaint=0, directorX=-110,directorArrived=false,directorSpoken=false,shortyX=-100,shortyEntered=false,shortySpoken=false,shortyDir=1,milagresX=1370,milagresEntered=false,milagresTalkTick=0,maidX=190,fatX=-100,fatEntered=false,fatSleepTick=0,fatSleeping=false;
 const player={x:610,y:520,dir:1};
 const guests=[
 {name:'Rui',job:'Receção',x:180,y:285,h:1.9,done:false,kind:'shirt'},
@@ -98,30 +98,107 @@ function drawShorty(x,y,t){ctx.save();ctx.translate(x,y);let step=Math.sin(t*.2)
  // fato azul, camisa branca e gravata vermelha
  ctx.fillStyle='#173c70';ctx.beginPath();ctx.roundRect(-23,-77,46,51,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-10,-76);ctx.lineTo(10,-76);ctx.lineTo(0,-49);ctx.closePath();ctx.fill();ctx.fillStyle='#d92335';ctx.beginPath();ctx.moveTo(-4,-76);ctx.lineTo(4,-76);ctx.lineTo(3,-49);ctx.lineTo(0,-44);ctx.lineTo(-3,-49);ctx.closePath();ctx.fill();
  // maos nos bolsos
- ctx.strokeStyle='#173c70';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-19,-65);ctx.lineTo(-24,-43);ctx.lineTo(-12,-37);ctx.moveTo(19,-65);ctx.lineTo(24,-43);ctx.lineTo(12,-37);ctx.stroke();ctx.strokeStyle='#0d294e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-19,-40);ctx.lineTo(-9,-36);ctx.moveTo(19,-40);ctx.lineTo(9,-36);ctx.stroke();
+ ctx.strokeStyle='#173c70';ctx.lineWidth=12;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-18,-66);ctx.quadraticCurveTo(-31,-52,-17,-37);ctx.moveTo(18,-66);ctx.quadraticCurveTo(31,-52,17,-37);ctx.stroke();
+ // mãos metidas nos bolsos: só os nós dos dedos aparecem junto às aberturas
+ ctx.fillStyle='#e7b58d';ctx.beginPath();ctx.ellipse(-15,-39,6,4,-.3,0,Math.PI*2);ctx.ellipse(15,-39,6,4,.3,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#0d294e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-23,-43);ctx.quadraticCurveTo(-15,-48,-8,-41);ctx.moveTo(23,-43);ctx.quadraticCurveTo(15,-48,8,-41);ctx.stroke();
  // cabeça, cabelo preto
  ctx.fillStyle='#e7b58d';ctx.beginPath();ctx.ellipse(0,-94,19,22,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#171719';ctx.beginPath();ctx.arc(0,-101,20,Math.PI,Math.PI*2);ctx.lineTo(18,-91);ctx.lineTo(13,-91);ctx.lineTo(10,-105);ctx.lineTo(-12,-105);ctx.lineTo(-17,-91);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-7,-95,4,3,0,0,Math.PI*2);ctx.ellipse(7,-95,4,3,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#171719';ctx.beginPath();ctx.arc(-7,-95,2,0,Math.PI*2);ctx.arc(7,-95,2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#693d35';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-85,4,0,Math.PI);ctx.stroke();
  // maço de notas visível no bolso
- ctx.fillStyle='#5e9b65';ctx.fillRect(-19,-43,12,8);ctx.fillRect(7,-43,12,8);ctx.strokeStyle='#d9efb2';ctx.lineWidth=1;ctx.strokeRect(-19,-43,12,8);ctx.strokeRect(7,-43,12,8);
+ ctx.fillStyle='#4f9c5e';ctx.beginPath();ctx.moveTo(-20,-47);ctx.lineTo(-9,-50);ctx.lineTo(-7,-41);ctx.lineTo(-18,-39);ctx.closePath();ctx.fill();ctx.moveTo(9,-50);ctx.lineTo(20,-47);ctx.lineTo(18,-39);ctx.lineTo(7,-41);ctx.closePath();ctx.fill();ctx.strokeStyle='#d9efb2';ctx.lineWidth=1.5;ctx.strokeRect(-18,-47,8,6);ctx.strokeRect(10,-47,8,6);
  ctx.fillStyle='#172630';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('COMISSÕES',0,17);ctx.restore();}
 function drawMilagres(x,y,t){ctx.save();ctx.translate(x,y);let bob=Math.sin(t*.16)*3;ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,0,29,8,0,0,Math.PI*2);ctx.fill();
  // roupa de funcionário amarrotada
  ctx.strokeStyle='#25364a';ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8,-28);ctx.lineTo(-10+bob,-3);ctx.moveTo(8,-28);ctx.lineTo(10-bob,-3);ctx.stroke();ctx.fillStyle='#252b31';ctx.fillRect(-21,-5,18,6);ctx.fillRect(5,-5,18,6);ctx.fillStyle='#8c765f';ctx.beginPath();ctx.roundRect(-20,-78,40,52,7);ctx.fill();ctx.fillStyle='#d9b08a';ctx.beginPath();ctx.ellipse(0,-96,19,23,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f1f0e8';ctx.beginPath();ctx.arc(0,-104,20,Math.PI,Math.PI*2);ctx.lineTo(19,-91);ctx.lineTo(13,-91);ctx.lineTo(10,-105);ctx.lineTo(-12,-105);ctx.lineTo(-17,-91);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-7,-98,4,0,Math.PI*2);ctx.arc(7,-98,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#24201d';ctx.beginPath();ctx.arc(-7,-98,2,0,Math.PI*2);ctx.arc(7,-98,2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#633b35';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-87,7,0,Math.PI);ctx.stroke();
  // baforadas de fumo verde a sair da boca
- for(let i=0;i<5;i++){let p=(t*.055+i*.2)%1;let sx=20+p*42,sy=-87-p*27+Math.sin(t*.1+i)*5;ctx.globalAlpha=(1-p)*.72;ctx.fillStyle=i%2?'#62c94c':'#8ce65d';ctx.beginPath();ctx.arc(sx,sy,4+p*9,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+ for(let i=0;i<5;i++){let p=(t*.055+i*.2)%1;let sx=20+p*66,sy=-87-p*42+Math.sin(t*.1+i)*8;ctx.globalAlpha=(1-p)*.82;ctx.fillStyle=i%2?'#62c94c':'#8ce65d';ctx.beginPath();ctx.arc(sx,sy,8+p*17,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
  ctx.fillStyle='#172630';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('MILAGRES',0,17);ctx.restore();}
 function drawDirector(x,y,t){ctx.save();ctx.translate(x,y);let step=Math.sin(t*.12)*5;ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(0,0,38,10,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#202b38';ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(-10,-30);ctx.lineTo(-13+step,-3);ctx.moveTo(10,-30);ctx.lineTo(13-step,-3);ctx.stroke();ctx.fillStyle='#171f2b';ctx.fillRect(-25,-5,19,7);ctx.fillRect(7,-5,19,7);ctx.fillStyle='#263b66';ctx.beginPath();ctx.moveTo(-25,-83);ctx.lineTo(25,-83);ctx.lineTo(22,-29);ctx.lineTo(-22,-29);ctx.closePath();ctx.fill();ctx.fillStyle='#f7f0e5';ctx.beginPath();ctx.moveTo(-10,-82);ctx.lineTo(10,-82);ctx.lineTo(0,-55);ctx.closePath();ctx.fill();ctx.fillStyle='#e7b68f';ctx.beginPath();ctx.ellipse(0,-101,20,24,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e5c34b';ctx.beginPath();ctx.arc(0,-110,23,Math.PI,Math.PI*2);ctx.lineTo(20,-91);ctx.lineTo(15,-91);ctx.lineTo(12,-105);ctx.lineTo(-13,-105);ctx.lineTo(-18,-91);ctx.lineTo(-22,-94);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-7,-102,4,0,Math.PI*2);ctx.arc(7,-102,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#20252a';ctx.beginPath();ctx.arc(-7,-102,2,0,Math.PI*2);ctx.arc(7,-102,2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#713d37';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-91,5,0,Math.PI);ctx.stroke();ctx.strokeStyle='#33271e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(18,-73);ctx.lineTo(31,-39);ctx.stroke();ctx.fillStyle='#8c4d2e';ctx.beginPath();ctx.roundRect(24,-45,25,24,5);ctx.fill();ctx.fillStyle='#d8b27b';ctx.fillRect(29,-43,14,3);ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('DIRETORA',0,17);ctx.restore();}
+function drawOpenRoom(x,label){
+ // portal aberto com interior visível
+ ctx.fillStyle='#25343a';ctx.fillRect(x,75,155,250);ctx.fillStyle='#dbe9eb';ctx.fillRect(x+12,87,131,226);
+ ctx.fillStyle='#9bb7bd';ctx.fillRect(x+20,100,115,15);ctx.fillStyle='#e7f2f3';ctx.fillRect(x+28,125,98,95);
+ ctx.fillStyle='#a5b6b9';ctx.fillRect(x+20,230,115,83);
+ // água a correr de um chuveiro e poças
+ ctx.strokeStyle='#8bd7ef';ctx.lineWidth=4;for(let j=0;j<5;j++){ctx.beginPath();ctx.moveTo(x+47+j*12,140);ctx.lineTo(x+47+j*12,264+(j%2)*14);ctx.stroke();}
+ ctx.fillStyle='#83cce0';ctx.beginPath();ctx.ellipse(x+83,294,54,10,0,0,Math.PI*2);ctx.fill();
+ // rolos e folhas de papel higiénico no chão, dentro de sacos transparentes
+ for(let j=0;j<3;j++){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(x+34+j*35,282+(j%2)*10,10,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d7e5e8';ctx.beginPath();ctx.arc(x+34+j*35,282+(j%2)*10,3,0,Math.PI*2);ctx.fill();}
+ ctx.strokeStyle='#d9f4f5';ctx.lineWidth=2;ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.moveTo(x+15,260);ctx.lineTo(x+45,253);ctx.lineTo(x+58,300);ctx.lineTo(x+18,307);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x+100,258);ctx.lineTo(x+138,264);ctx.lineTo(x+132,307);ctx.lineTo(x+96,299);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#f0e2c8';ctx.fillRect(x+25,115,105,24);ctx.fillStyle='#3e332a';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText(label,x+77,132);
+ ctx.strokeStyle='#3d2c25';ctx.lineWidth=5;ctx.strokeRect(x,75,155,250);
+}
+function drawLaundryRoom(x){
+ // rouparia aberta, fluorescente e mesa de engomar ao fundo
+ ctx.fillStyle='#26363d';ctx.fillRect(x,75,175,250);ctx.fillStyle='#d7e7e7';ctx.fillRect(x+12,87,151,226);
+ ctx.fillStyle='#f8ffff';ctx.fillRect(x+34,99,108,8);ctx.shadowColor='#d9ffff';ctx.shadowBlur=22;ctx.fillRect(x+34,99,108,8);ctx.shadowBlur=0;
+ ctx.fillStyle='#c9d5d5';ctx.fillRect(x+22,215,132,15);
+ // tábua e ferro
+ ctx.strokeStyle='#59666a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+65,230);ctx.lineTo(x+52,303);ctx.moveTo(x+115,230);ctx.lineTo(x+128,303);ctx.stroke();
+ ctx.fillStyle='#254e80';ctx.beginPath();ctx.moveTo(x+36,212);ctx.lineTo(x+141,212);ctx.lineTo(x+129,229);ctx.lineTo(x+47,229);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#f2f3f1';ctx.beginPath();ctx.moveTo(x+72,198);ctx.lineTo(x+107,198);ctx.lineTo(x+116,210);ctx.lineTo(x+66,210);ctx.closePath();ctx.fill();ctx.fillStyle='#59656b';ctx.fillRect(x+84,191,14,8);
+ // pessoa a passar a ferro
+ ctx.fillStyle='#e0b18c';ctx.beginPath();ctx.arc(x+93,161,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#25201e';ctx.beginPath();ctx.arc(x+93,157,14,Math.PI,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#243e68';ctx.fillRect(x+77,175,32,28);ctx.strokeStyle='#243e68';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x+79,180);ctx.lineTo(x+69,202);ctx.moveTo(x+106,180);ctx.lineTo(x+112,201);ctx.stroke();
+ ctx.strokeStyle='#3d2c25';ctx.lineWidth=5;ctx.strokeRect(x,75,175,250);
+ ctx.fillStyle='#f0e2c8';ctx.fillRect(x+35,112,105,22);ctx.fillStyle='#3e332a';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('ROUPARIA',x+87,128);
+}
+function drawMaid(x,y,t){
+ ctx.save();ctx.translate(x,y);let run=Math.sin(t*.35)*5;
+ ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(0,0,22,6,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#252d35';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-7,-26);ctx.lineTo(-10+run,-2);ctx.moveTo(7,-26);ctx.lineTo(11-run,-2);ctx.stroke();
+ ctx.fillStyle='#171d25';ctx.fillRect(-18,-4,15,5);ctx.fillRect(5,-4,15,5);
+ // toalha envolve o corpo e fica segura sobre o peito, sem nudez
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-15,-75);ctx.lineTo(15,-75);ctx.lineTo(19,-28);ctx.lineTo(-18,-28);ctx.closePath();ctx.fill();ctx.strokeStyle='#d5dce0';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='#8b573b';ctx.beginPath();ctx.ellipse(0,-91,16,19,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#171313';ctx.beginPath();ctx.arc(0,-97,17,Math.PI,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-5,-92,3,0,Math.PI*2);ctx.arc(5,-92,3,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#8b573b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-13,-66);ctx.lineTo(-21,-47);ctx.moveTo(13,-66);ctx.lineTo(21,-47);ctx.stroke();
+ ctx.restore();
+}
+function drawHousekeepers(t){
+ // camareiras em uniforme azul-escuro, a conversar em grupo
+ const xs=[845,915,985];
+ xs.forEach((x,i)=>{let y=535+Math.sin(t*.045+i)*2;ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(0,0,22,6,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#172c45';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-7,-28);ctx.lineTo(-9,-3);ctx.moveTo(7,-28);ctx.lineTo(9,-3);ctx.stroke();
+ ctx.fillStyle='#172c45';ctx.fillRect(-18,-4,15,6);ctx.fillRect(5,-4,15,6);
+ ctx.fillStyle='#102e54';ctx.beginPath();ctx.roundRect(-18,-73,36,47,6);ctx.fill();ctx.fillStyle='#273e5c';ctx.fillRect(-18,-45,36,18);
+ ctx.strokeStyle='#102e54';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(-15,-64);ctx.lineTo(-23,-42);ctx.moveTo(15,-64);ctx.lineTo(23,-42);ctx.stroke();
+ ctx.fillStyle=['#754a32','#965e43','#5d392b'][i];ctx.beginPath();ctx.arc(0,-89,17,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#171313';ctx.beginPath();ctx.arc(0,-94,18,Math.PI,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-5,-90,3,0,Math.PI*2);ctx.arc(5,-90,3,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,-79,4,0,Math.PI);ctx.stroke();
+ ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.fillText('ANDARES',0,14);ctx.restore();});
+ // pequenos balões para sugerir conversa entre elas
+ ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText('bla bla',905,415);ctx.fillText('pois é!',975,395);
+}
+function drawFatMan(x,y,t,sleeping){
+ ctx.save();ctx.translate(x,y);ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,0,43,9,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#283c51';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(-13,-34);ctx.lineTo(-16,-3);ctx.moveTo(13,-34);ctx.lineTo(17,-3);ctx.stroke();ctx.fillStyle='#202a34';ctx.fillRect(-28,-5,23,7);ctx.fillRect(9,-5,23,7);
+ ctx.fillStyle='#92999c';ctx.beginPath();ctx.roundRect(-37,-94,74,63,18);ctx.fill();
+ ctx.fillStyle='#e5b58d';ctx.beginPath();ctx.arc(0,-111,24,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#5a4638';ctx.beginPath();ctx.arc(0,-119,24,Math.PI,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-8,-112,5,4,0,0,Math.PI*2);ctx.ellipse(8,-112,5,4,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#26323a';ctx.beginPath();ctx.arc(-8,-112,2,0,Math.PI*2);ctx.arc(8,-112,2,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#713d37';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-99,7,0,Math.PI);ctx.stroke();
+ ctx.fillStyle='#172630';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('SR. GORDO',0,16);
+ if(sleeping){ctx.fillStyle='#fff';ctx.font='bold 22px sans-serif';ctx.fillText('Z',38,-123);ctx.fillText('z',52,-143);}
+ ctx.restore();
+}
 function render(){ctx.clearRect(0,0,1280,720);drawFloor();
  // chão imundo: montes de roupa suja espalhados pela rouparia
- for(let i=0;i<240;i++){let x=(i*173+57)%1240,y=350+(i*97)%340;ctx.save();ctx.translate(x,y);ctx.rotate((i%7-3)*.16);ctx.fillStyle=['#7b7770','#5b6670','#b3a58e','#6b5149','#9b9b91'][i%5];ctx.beginPath();if(i%2===0){ctx.moveTo(-17,-17);ctx.lineTo(17,-17);ctx.lineTo(21,12);ctx.lineTo(10,17);ctx.lineTo(5,9);ctx.lineTo(-5,17);ctx.lineTo(-19,11);ctx.closePath()}else{ctx.moveTo(-18,-16);ctx.lineTo(18,-16);ctx.lineTo(14,0);ctx.lineTo(12,22);ctx.lineTo(3,22);ctx.lineTo(0,2);ctx.lineTo(-4,22);ctx.lineTo(-14,22);ctx.lineTo(-13,0);ctx.closePath()}ctx.fill();ctx.strokeStyle='#514c47';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#d7d0c4';ctx.fillRect(-6,-14,12,4);ctx.restore();}
+ for(let i=0;i<240;i++){let x=(i*173+57)%1240,y=350+(i*97)%340;ctx.save();ctx.translate(x,y);ctx.rotate((i%7-3)*.16);ctx.fillStyle=['#244e83','#e8edf2','#315f96','#f7f8f6','#193d70'][i%5];ctx.beginPath();if(i%2===0){ctx.moveTo(-17,-17);ctx.lineTo(17,-17);ctx.lineTo(21,12);ctx.lineTo(10,17);ctx.lineTo(5,9);ctx.lineTo(-5,17);ctx.lineTo(-19,11);ctx.closePath()}else{ctx.moveTo(-18,-16);ctx.lineTo(18,-16);ctx.lineTo(14,0);ctx.lineTo(12,22);ctx.lineTo(3,22);ctx.lineTo(0,2);ctx.lineTo(-4,22);ctx.lineTo(-14,22);ctx.lineTo(-13,0);ctx.closePath()}ctx.fill();ctx.strokeStyle='#514c47';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#d7d0c4';ctx.fillRect(-6,-14,12,4);ctx.restore();}
  // ratos a atravessar o chão
- for(let i=0;i<3;i++){let rx=(frame*2.3+i*420)%1300,ry=440+i*73;ctx.fillStyle='#514b4c';ctx.beginPath();ctx.ellipse(rx,ry,13,7,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(rx+11,ry-3,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#514b4c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(rx-12,ry);ctx.quadraticCurveTo(rx-27,ry-9,rx-31,ry+2);ctx.stroke();ctx.fillStyle='#efc4c4';ctx.beginPath();ctx.arc(rx+14,ry-5,1.5,0,Math.PI*2);ctx.fill();}
+ {let rx=(frame*2.3+Math.sin(frame*.013)*460+640)%1300,ry=470+Math.sin(frame*.009)*125;ctx.fillStyle='#514b4c';ctx.beginPath();ctx.ellipse(rx,ry,13,7,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(rx+11,ry-3,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#514b4c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(rx-12,ry);ctx.quadraticCurveTo(rx-27,ry-9,rx-31,ry+2);ctx.stroke();ctx.fillStyle='#efc4c4';ctx.beginPath();ctx.arc(rx+14,ry-5,1.5,0,Math.PI*2);ctx.fill();}
  // baratas e formigas gigantes a passear pelo chão
- for(let i=0;i<9;i++){let bx=(frame*(1.4+i*.13)+i*151)%1280,by=390+(i*61)%290;let sc=i%3===0?1.8:1;ctx.save();ctx.translate(bx,by);ctx.scale(sc,sc);ctx.strokeStyle='#35251b';ctx.lineWidth=3;for(let side of [-1,1])for(let j=0;j<3;j++){ctx.beginPath();ctx.moveTo(side*4,-1);ctx.lineTo(side*(12+j*2),-9+j*9);ctx.stroke()}ctx.fillStyle='#6b351d';ctx.beginPath();ctx.ellipse(-8,0,10,7,-.2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9a5127';ctx.beginPath();ctx.ellipse(4,0,12,8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#211713';ctx.beginPath();ctx.arc(15,-1,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#211713';ctx.beginPath();ctx.moveTo(16,-5);ctx.lineTo(23,-12);ctx.moveTo(13,-5);ctx.lineTo(17,-14);ctx.stroke();ctx.restore();}
- for(let i=0;i<7;i++){let ax=(frame*(1.1+i*.11)+i*193)%1280,ay=410+(i*83)%270;ctx.save();ctx.translate(ax,ay);ctx.scale(1.65,1.65);ctx.strokeStyle='#34251b';ctx.lineWidth=2.5;for(let side of [-1,1])for(let j=0;j<3;j++){ctx.beginPath();ctx.moveTo(side*3,0);ctx.lineTo(side*(10+j*3),-8+j*8);ctx.stroke()}ctx.fillStyle='#7d4022';ctx.beginPath();ctx.arc(-7,0,6,0,Math.PI*2);ctx.arc(1,0,8,0,Math.PI*2);ctx.arc(12,0,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(15,-3,2,0,Math.PI*2);ctx.fill();ctx.restore();}
+ for(let i=0;i<3;i++){let bx=(frame*(1.4+i*.13)+i*401)%1280,by=420+(i*101)%260;let sc=.62;ctx.save();ctx.translate(bx,by);ctx.scale(sc,sc);ctx.strokeStyle='#35251b';ctx.lineWidth=3;for(let side of [-1,1])for(let j=0;j<3;j++){ctx.beginPath();ctx.moveTo(side*4,-1);ctx.lineTo(side*(12+j*2),-9+j*9);ctx.stroke()}ctx.fillStyle='#6b351d';ctx.beginPath();ctx.ellipse(-8,0,10,7,-.2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9a5127';ctx.beginPath();ctx.ellipse(4,0,12,8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#211713';ctx.beginPath();ctx.arc(15,-1,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#211713';ctx.beginPath();ctx.moveTo(16,-5);ctx.lineTo(23,-12);ctx.moveTo(13,-5);ctx.lineTo(17,-14);ctx.stroke();ctx.restore();}
+ // Sem formigas: apenas três baratas pequenas e um rato.
  // walls / locker area
  ctx.fillStyle='#d7dede';ctx.fillRect(0,130,1280,16);ctx.fillStyle='#7d8c91';ctx.fillRect(0,325,1280,12);
- door(55,'FEMININO');door(255,'MASCULINO');door(555,'ROUPARIA');
+ // Balneários abertos: portas escancaradas, água e lixo no chão.
+ drawOpenRoom(35,'FEMININO');drawOpenRoom(235,'MASCULINO');drawLaundryRoom(535);
  ctx.fillStyle='#f3ead9';ctx.font='bold 18px sans-serif';ctx.textAlign='left';ctx.fillText('BALNEÁRIO DO HOTEL',45,42);
  // laundry racks
  ctx.strokeStyle='#3c4d54';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(760,160);ctx.lineTo(1190,160);ctx.moveTo(770,160);ctx.lineTo(770,315);ctx.moveTo(1180,160);ctx.lineTo(1180,315);ctx.stroke();for(let i=0;i<8;i++){let x=795+i*49;ctx.strokeStyle='#a98c65';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,160);ctx.lineTo(x,177);ctx.stroke();ctx.fillStyle=['#e8e4d9','#d5dfe6','#8cabc0','#eee0cf'][i%4];ctx.fillRect(x-17,178,34,72);ctx.strokeStyle='#53646d';ctx.lineWidth=1;ctx.strokeRect(x-17,178,34,72)}
@@ -132,10 +209,18 @@ function render(){ctx.clearRect(0,0,1280,720);drawFloor();
  // laundry basket and missing clothes
  ctx.fillStyle='#435d68';ctx.fillRect(830,565,95,80);ctx.fillStyle='#b8c5c8';ctx.fillRect(838,572,79,12);ctx.strokeStyle='#d3dcde';ctx.lineWidth=3;for(let x=850;x<910;x+=16){ctx.beginPath();ctx.moveTo(x,585);ctx.lineTo(x,635);ctx.stroke()}ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText('SEM STOCK',877,660);
  // guests
- guests.forEach((g,i)=>{if(!g.done){person(g.x,g.y,1,[ '#5c7c92','#8b9b75','#536e8b','#a36b53','#6f8290'][i],['#342b26','#5a4639','#292a2b','#42302a','#2e2827'][i],g.name,false,frame*.04+i)}});
+ guests.forEach((g,i)=>{if(!g.done){person(g.x,g.y,1.22,[ '#5c7c92','#8b9b75','#536e8b','#a36b53','#6f8290'][i],['#342b26','#5a4639','#292a2b','#42302a','#2e2827'][i],g.name,false,frame*.04+i)}});
+ // camareiras de uniforme a conversar junto à rouparia
+ drawHousekeepers(frame);
+ // camareira de toalha corre desde o balneário feminino até sair do ecrã
+ if(running){maidX-=6.5;if(maidX< -50)maidX= -50;}
+ if(maidX> -40)drawMaid(maidX,615,frame);
+ // senhor corpulento chega, pede roupa e adormece à espera
+ if(running&&!fatEntered){fatX=Math.min(730,fatX+1.6);if(fatX>=730){fatEntered=true;say('Boa manhã... precisava de uma roupa, se faz favor. Estou só um bocadinho cansado...','Senhor Gordo');}}
+ if(fatEntered){fatSleepTick++;if(fatSleepTick>300)fatSleeping=true;drawFatMan(fatX,620,frame,fatSleeping);}
  // old lady fixed beside desk
  person(680,510,1.22,'#7c3f52','#101014','Dona Adelina',true,frame*.04);
- person(player.x,player.y,1.08,'#287d83','#382b25','ROUPARIA',false,frame*.06);
+ person(player.x,player.y,1.25,'#287d83','#382b25','ROUPARIA',false,frame*.06);
  // interaction marker
  if(near>=0){let g=guests[near];ctx.strokeStyle='#f6b44d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(g.x,g.y-100,29,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#172b38';ctx.beginPath();ctx.arc(g.x,g.y-135,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.fillText('E',g.x,g.y-129)}
  // sunlight windows
@@ -160,9 +245,9 @@ function interact(){if(near>=0){let g=guests[near];say(guestLines[near][0],g.nam
 function move(dx,dy){if(!running)return;player.x=Math.max(35,Math.min(1240,player.x+dx));player.y=Math.max(220,Math.min(690,player.y+dy));player.dir=dx||player.dir}
 const keys={};window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='e')interact();if(k===' ')complain()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function loop(){if(running){let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(dx||dy){let n=Math.hypot(dx,dy);move(dx/n*3.1,dy/n*3.1)}}requestAnimationFrame(loop)}
-$('startBtn').onclick=()=>{$('start').style.display='none';running=true;say('Não é para meter duas camisas ao mesmo tempo! Vocês não sabem fazer as coisas direito! Vá, toca a trabalhar!');directorX=-110;directorArrived=false;directorSpoken=false;shortyX=-100;shortyEntered=false;shortySpoken=false;shortyDir=1;milagresX=1370;milagresEntered=false;milagresTalkTick=0;refresh()};
+$('startBtn').onclick=()=>{$('start').style.display='none';running=true;say('Não é para meter duas camisas ao mesmo tempo! Vocês não sabem fazer as coisas direito! Vá, toca a trabalhar!');directorX=-110;directorArrived=false;directorSpoken=false;shortyX=-100;shortyEntered=false;shortySpoken=false;shortyDir=1;milagresX=1370;milagresEntered=false;milagresTalkTick=0;maidX=190;fatX=-100;fatEntered=false;fatSleepTick=0;fatSleeping=false;refresh()};
 $('complain').onclick=complain;$('shirt').onclick=()=>deliver('shirt');$('pants').onclick=()=>deliver('pants');$('empty').onclick=()=>deliver('empty');$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇 Áudio desligado':'🔊 Áudio ligado';if(muted&&'speechSynthesis'in window)speechSynthesis.cancel()};
-$('reset').onclick=()=>{guests.forEach(g=>g.done=false);served=0;rep=100;seconds=480;complaint=0;directorX=-110;directorArrived=false;directorSpoken=false;shortyX=-100;shortyEntered=false;shortySpoken=false;shortyDir=1;milagresX=1370;milagresEntered=false;milagresTalkTick=0;player.x=610;player.y=520;refresh();say('Outra vez? Ai, minha Nossa Senhora... lá vamos nós!')};
+$('reset').onclick=()=>{guests.forEach(g=>g.done=false);served=0;rep=100;seconds=480;complaint=0;directorX=-110;directorArrived=false;directorSpoken=false;shortyX=-100;shortyEntered=false;shortySpoken=false;shortyDir=1;milagresX=1370;milagresEntered=false;milagresTalkTick=0;maidX=190;fatX=-100;fatEntered=false;fatSleepTick=0;fatSleeping=false;player.x=610;player.y=520;refresh();say('Outra vez? Ai, minha Nossa Senhora... lá vamos nós!')};
 c.addEventListener('click',e=>{let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*1280/r.width,y=(e.clientY-r.top)*720/r.height;player.x=x;player.y=y});
 refresh();update();loop();
 setInterval(()=>{if(running&&seconds>0){seconds--;refresh()}},1000);
