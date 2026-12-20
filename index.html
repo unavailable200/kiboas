@@ -222,7 +222,7 @@ function render(){ctx.clearRect(0,0,1280,720);drawFloor();
  ctx.fillStyle='#d7dede';ctx.fillRect(0,130,1280,16);ctx.fillStyle='#7d8c91';ctx.fillRect(0,325,1280,12);
  // Balneários abertos: portas escancaradas, água e lixo no chão.
  drawOpenRoom(35,'FEMININO');drawOpenRoom(235,'MASCULINO');drawLaundryRoom(535);
- ctx.fillStyle='#f3ead9';ctx.font='bold 18px sans-serif';ctx.textAlign='left';ctx.fillText('BALNEÁRIO DO HOTEL',45,42);
+ ctx.fillStyle='#f3ead9';ctx.font='bold 18px sans-serif';ctx.textAlign='left';ctx.fillText('ROUPARIA KIBOAS',45,42);
  // laundry racks
  ctx.strokeStyle='#3c4d54';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(760,160);ctx.lineTo(1190,160);ctx.moveTo(770,160);ctx.lineTo(770,315);ctx.moveTo(1180,160);ctx.lineTo(1180,315);ctx.stroke();for(let i=0;i<8;i++){let x=795+i*49;ctx.strokeStyle='#a98c65';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,160);ctx.lineTo(x,177);ctx.stroke();ctx.fillStyle=['#e8e4d9','#d5dfe6','#8cabc0','#eee0cf'][i%4];ctx.fillRect(x-17,178,34,72);ctx.strokeStyle='#53646d';ctx.lineWidth=1;ctx.strokeRect(x-17,178,34,72)}
  ['JOÃO','FRED','MÁRIO','ALEXANDRA','DIEGO','NUNO','DENISE'].forEach((name,i)=>locker(28+i*94,name));
