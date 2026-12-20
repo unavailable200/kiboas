@@ -1,1 +1,133 @@
-
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KIBOAS Lavandaria — Turno do Inferno</title>
+<style>
+:root{--ink:#17212b;--muted:#607080;--paper:#f5f7f8;--blue:#276b86;--orange:#f29c38}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#eaf2f4,#cbd6dc 70%);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);min-height:100vh;display:grid;place-items:center;padding:18px}
+.shell{width:min(1440px,100%);background:#f8fafb;border:1px solid #fff;border-radius:22px;box-shadow:0 24px 80px #17212b35;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:15px 22px;background:#172b38;color:#fff;gap:15px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#ffd27b,#e8873c);display:grid;place-items:center;font-size:23px;box-shadow:inset 0 2px 4px #fff8}.brand h1{font-size:17px;letter-spacing:.08em;margin:0}.brand small{display:block;color:#a9c1cd;font-size:11px;letter-spacing:.16em;margin-top:3px}
+.topstats{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}.stat{background:#ffffff12;border:1px solid #ffffff20;border-radius:11px;padding:7px 12px;font-size:12px;color:#c5d5dc}.stat b{color:#fff;font-size:15px;margin-left:5px}
+main{padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:15px}.stage{min-width:0}.canvas-wrap{position:relative;border-radius:15px;overflow:hidden;background:#aeb9bd;border:1px solid #aeb8bb;box-shadow:0 8px 22px #17212b18}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;cursor:crosshair}
+.hud{position:absolute;left:14px;top:13px;display:flex;gap:7px;pointer-events:none}.chip{padding:7px 10px;border-radius:9px;background:#132631d9;color:#fff;font-size:11px;letter-spacing:.04em;backdrop-filter:blur(8px)}.chip strong{color:#ffd27b}
+.bubble{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:85%;padding:11px 16px;border-radius:12px;background:#142833ed;color:#fff;text-align:center;font-size:13px;box-shadow:0 6px 20px #0003;pointer-events:none;transition:opacity .2s}.bubble b{color:#ffd27b}
+.below{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 3px 0;color:#62717b;font-size:11px;flex-wrap:wrap}.keys kbd{font:inherit;background:#e6ecef;border:1px solid #c8d1d6;border-bottom-width:2px;border-radius:5px;padding:2px 6px;color:#273d49}
+.panel{display:flex;flex-direction:column;gap:11px}.card{background:#fff;border:1px solid #e1e8eb;border-radius:14px;padding:13px;box-shadow:0 3px 10px #17212b08}.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.12em;margin:0 0 10px;color:#536572}.objective{font-size:13px;line-height:1.45;color:#334652}.objective strong{color:#b15c26}.queue{display:flex;flex-direction:column;gap:7px}.guest{display:flex;align-items:center;gap:9px;padding:8px;background:#f4f7f8;border-radius:9px;font-size:12px}.avatar{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#dbe8ed;font-size:17px}.guest span{display:block;color:#73818a;font-size:10px;margin-top:2px}.guest .tag{margin-left:auto;color:#b45e2d;font-weight:700;font-size:9px;text-transform:uppercase}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.btn{border:0;border-radius:9px;padding:10px 8px;font-weight:700;font-size:11px;cursor:pointer;background:#e8eff2;color:#263c49;transition:.15s}.btn:hover{transform:translateY(-1px);filter:brightness(.98)}.btn.primary{background:#246b83;color:white}.btn.warn{background:#f9e4d2;color:#9c4a20}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.speech{font-size:12px;line-height:1.5;color:#475b67;min-height:62px}.speaker{color:#b65e29;font-weight:800}.meter{height:7px;background:#e8edef;border-radius:9px;overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e9a23c,#d45d37);transition:width .25s}.foot{padding:11px 18px;background:#edf2f4;color:#78868e;font-size:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.overlay{position:absolute;inset:0;background:#122630c9;display:grid;place-items:center;color:#fff;text-align:center;padding:25px;backdrop-filter:blur(4px)}.overlaybox{max-width:460px}.overlay h2{font-size:clamp(25px,4vw,42px);margin:0 0 8px}.overlay p{line-height:1.55;color:#d4e0e5;font-size:14px}.overlay button{border:0;border-radius:10px;background:#f3a448;color:#182a34;font-weight:900;padding:13px 22px;font-size:14px;cursor:pointer;margin-top:8px}
+@media(max-width:900px){main{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.panel .card:last-child{grid-column:1/-1}}
+@media(max-width:560px){body{padding:0}.shell{border-radius:0}.topstats{gap:4px}.stat{padding:6px;font-size:10px}main{padding:8px}.panel{grid-template-columns:1fr}.panel .card:last-child{grid-column:auto}.brand h1{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div class="brand"><div class="logo">🧺</div><div><h1>KIBOAS LAVANDARIA</h1><small>TURNO DO INFERNO · SIMULADOR DE ROUPARIA</small></div></div><div class="topstats"><div class="stat">REPUTAÇÃO <b id="rep">100</b></div><div class="stat">PEDIDOS <b id="served">0/5</b></div><div class="stat">TEMPO <b id="clock">08:00</b></div></div></header>
+<main><section class="stage"><div class="canvas-wrap"><canvas id="game" width="1280" height="720" aria-label="Jogo Kiboas Lavandaria"></canvas><div class="hud"><div class="chip">☀️ <strong>MANHÃ</strong> · HOTEL KIBOAS</div><div class="chip">SETOR <strong>ROUPARIA</strong></div></div><div class="bubble" id="bubble">Aproxima-te da receção e prepara-te para o caos.</div><div class="overlay" id="start"><div class="overlaybox"><div style="font-size:48px">🧺</div><h2>Bem-vindo à rouparia.</h2><p>Os funcionários do hotel estão a chegar. A roupa nunca está pronta, os tamanhos estão todos trocados e a chefe está de mau humor desde antes do pequeno-almoço.</p><p><b>Move-te com WASD ou setas.</b> Aproxima-te dos funcionários e carrega em <b>E</b> para falar/entregar roupa. Usa os botões para testar as interações.</p><button id="startBtn">COMEÇAR O TURNO</button></div></div></div><div class="below"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas · <kbd>E</kbd> interagir · <kbd>ESPAÇO</kbd> reclamar</span><span>Controlas o funcionário da rouparia.</span></div></section>
+<aside class="panel">
+<div class="card"><h2>📋 Ordem de serviço</h2><div class="objective" id="objective">Atende os cinco funcionários. Entrega o que houver — mesmo que não sirva. A chefe vai comentar tudo.</div><div class="meter"><i id="progress"></i></div></div>
+<div class="card"><h2>🚶 Fila de funcionários</h2><div class="queue" id="queue"></div></div>
+<div class="card"><h2>🗯️ A chefe da rouparia</h2><div class="speech" id="speech"><span class="speaker">D. Celeste:</span> «Ai, que já é cedo... estou cansada. Ainda nem comecei e já estou farta disto!»</div><div class="actions" style="margin-top:9px"><button class="btn warn" id="complain">Ouvir reclamação</button><button class="btn" id="mute">🔊 Áudio ligado</button></div></div>
+<div class="card"><h2>🧺 Entrega rápida</h2><div class="actions"><button class="btn primary" id="shirt">Dar camisa</button><button class="btn primary" id="pants">Dar calças</button><button class="btn warn" id="empty">Dizer que não há</button><button class="btn" id="reset">Recomeçar</button></div></div>
+</aside></main>
+<div class="foot"><span>KIBOAS LAVANDARIA · Uma manhã perfeitamente normal (não é).</span><span>Áudio: síntese de voz do navegador · Português (Portugal), se disponível.</span></div>
+</div>
+<script>
+(()=>{
+const c=document.getElementById('game'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
+let running=false,muted=false,rep=100,served=0,seconds=480,last=0,frame=0,active=0,near=-1,complaint=0;
+const player={x:610,y:520,dir:1};
+const guests=[
+{name:'Rui',job:'Receção',x:180,y:285,h:1.9,done:false,kind:'shirt'},
+{name:'Marta',job:'Andares',x:320,y:280,h:1.6,done:false,kind:'pants'},
+{name:'Fred',job:'Manutenção',x:460,y:280,h:1.95,done:false,kind:'shirt'},
+{name:'Rodrigo',job:'Bar',x:800,y:285,h:1.9,done:false,kind:'pants'},
+{name:'Francisco',job:'Cozinha',x:1010,y:280,h:1.85,done:false,kind:'shirt'}
+];
+const oldLines=[
+'Ai, que já é cedo... estou cansada! Ainda nem tomei o meu café e já me estão a chatear. Vão mas é dar uma volta!',
+'Ó homem, tenha paciência! Uma camisa de cada vez, pá! Não enfie duas camisas ao mesmo tempo, que isto não é um saco sem fundo!',
+'Mas que merda de manhã! Não há roupa, não há tamanhos, não há nada! E depois a culpa é sempre minha, chiça!',
+'Está tudo roto! Estas calças parecem ter sido atropeladas por um tractor. Quem é que vai trabalhar assim, valha-me Deus?',
+'Outra vez?! Mas vocês não têm mais nada que fazer? Saiam da frente que eu ainda tenho montes de roupa para dobrar!',
+'Olhe para o tamanho da camisa! O rapaz é alto e isto parece roupa de criança. Querem que ele vá trabalhar com o umbigo de fora?',
+'As calças são largas que nem tendas e ainda por cima estão rasgadas! Foda-se, que serviço de luxo!',
+'Não me olhe assim! Estou a falar consigo, sim! Acordei às seis, tenho os pés feitos num oito e ninguém me ajuda!',
+'Uma pessoa tenta fazer o trabalho e aparecem todos ao mesmo tempo. Ide à merda, um de cada vez!',
+'Eu não acredito! Mais um pedido? Que lindo, que maravilha... era mesmo isto que me faltava hoje!'
+];
+const guestLines=[
+['Bom dia... precisava de uma camisa para o turno. Não me diga que acabou tudo outra vez.','Isto é tamanho de criança! Sou alto, não sou um duende!','Pronto, vou trabalhar com os braços de fora. Grande serviço...'],
+['Preciso de umas calças para os andares. As minhas estão na lavandaria há dois dias.','Estas calças caem-me pelas pernas e têm um rasgão atrás! É suposto ser uniforme?','Assim vou limpar os quartos ou fazer uma tenda?'],
+['Sou o Fred. Vim buscar a farda. Há alguma coisa que não esteja em falta?','A camisa nem me passa dos ombros. Isto é uma toalha com botões!','Vou já ouvir a chefe... que Deus me dê paciência.'],
+['O Rodrigo, do bar. Preciso de calças antes de abrir. Despachem-se, por favor.','Estas calças são enormes e estão rotas no joelho. Fantástico.','Vou servir bebidas ou tropeçar nas bainhas?'],
+['Francisco, cozinha. Uma camisa limpa, se faz favor.','Isto encolheu três tamanhos! E ainda cheira a detergente barato.','A cozinha vai adorar este visual...']
+];
+function say(text,who='D. Celeste'){
+ $('speech').innerHTML='<span class="speaker">'+who+':</span> «'+text+'»';
+ $('bubble').innerHTML='<b>'+who+':</b> «'+text+'»';
+ if(!muted&&'speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='pt-PT';u.rate=1.02;u.pitch=who==='D. Celeste'?.78:1;let voices=speechSynthesis.getVoices();let v=voices.find(x=>/pt-PT/i.test(x.lang))||voices.find(x=>/^pt/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}
+}
+function drawFloor(){ctx.fillStyle='#aeb8bb';ctx.fillRect(0,0,1280,720);ctx.strokeStyle='#929fa3';ctx.lineWidth=2;for(let y=0;y<720;y+=72){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1280,y);ctx.stroke()}for(let x=0;x<1280;x+=100){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,720);ctx.stroke()}ctx.fillStyle='#cbd3d4';ctx.fillRect(0,0,1280,135);ctx.fillStyle='#e7ecec';ctx.fillRect(0,0,1280,13);for(let x=70;x<1250;x+=180){ctx.fillStyle='#fff5cf';ctx.beginPath();ctx.arc(x,44,20,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e4b85c';ctx.fillRect(x-13,41,26,6)}}
+function door(x,label){ctx.fillStyle='#69432f';ctx.fillRect(x,75,155,250);ctx.fillStyle='#8c5a3b';ctx.fillRect(x+10,85,135,230);ctx.strokeStyle='#3d2c25';ctx.lineWidth=5;ctx.strokeRect(x,75,155,250);ctx.fillStyle='#d5b17d';ctx.fillRect(x+120,195,9,9);ctx.fillStyle='#f0e2c8';ctx.fillRect(x+25,115,105,42);ctx.fillStyle='#3e332a';ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.fillText(label,x+77,142)}
+function locker(x,name){ctx.fillStyle='#68767c';ctx.fillRect(x,365,110,190);ctx.fillStyle='#929da1';ctx.fillRect(x+5,370,100,180);ctx.strokeStyle='#56636a';ctx.lineWidth=3;ctx.strokeRect(x+5,370,100,180);ctx.fillStyle='#303c43';ctx.fillRect(x+14,385,82,27);ctx.fillStyle='#fff';ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.fillText(name,x+55,404);ctx.fillStyle='#69767b';ctx.fillRect(x+93,460,5,23);ctx.fillStyle='#d7e2e4';ctx.fillRect(x+17,430,77,5);
+ // hanger and blue trousers
+ ctx.strokeStyle='#4b3b2e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x+55,435);ctx.lineTo(x+55,448);ctx.lineTo(x+29,458);ctx.lineTo(x+81,458);ctx.stroke();ctx.fillStyle='#245c9c';ctx.beginPath();ctx.moveTo(x+33,460);ctx.lineTo(x+52,460);ctx.lineTo(x+50,520);ctx.lineTo(x+40,520);ctx.lineTo(x+38,480);ctx.lineTo(x+33,520);ctx.lineTo(x+24,520);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(x+58,460);ctx.lineTo(x+78,460);ctx.lineTo(x+83,520);ctx.lineTo(x+73,520);ctx.lineTo(x+67,480);ctx.lineTo(x+66,520);ctx.lineTo(x+56,520);ctx.closePath();ctx.fill();
+}
+function person(x,y,scale,color,hair,name,old=false,walk=0){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.fillStyle='#0002';ctx.beginPath();ctx.ellipse(0,0,24,8,0,0,Math.PI*2);ctx.fill();let bob=Math.sin(walk)*2;
+ // legs
+ ctx.strokeStyle='#263a49';ctx.lineWidth=9;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-8,-29);ctx.lineTo(-11+bob,-3);ctx.moveTo(8,-29);ctx.lineTo(12-bob,-3);ctx.stroke();ctx.fillStyle='#263a49';ctx.fillRect(-21,-5,18,6);ctx.fillRect(5,-5,18,6);
+ // torso
+ ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(-20,-79,40,52,9);ctx.fill();ctx.fillStyle='#e5c7a6';ctx.fillRect(-4,-79,8,12);
+ // arms
+ ctx.strokeStyle=color;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-17,-70);ctx.lineTo(-25,-40);ctx.moveTo(17,-70);ctx.lineTo(25,-40);ctx.stroke();
+ // head, ears, hair
+ ctx.fillStyle='#dba77e';ctx.beginPath();ctx.arc(-19,-94,5,0,Math.PI*2);ctx.arc(19,-94,5,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(0,-96,20,25,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=hair;ctx.beginPath();ctx.arc(0,-105,20,Math.PI,Math.PI*2);ctx.fill();if(old){ctx.beginPath();ctx.arc(-13,-97,8,0,Math.PI*2);ctx.arc(13,-97,8,0,Math.PI*2);ctx.fill()}
+ // eyes and mouth
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-7,-98,5,4,0,0,Math.PI*2);ctx.ellipse(7,-98,5,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#26323a';ctx.beginPath();ctx.arc(-7,-98,2,0,Math.PI*2);ctx.arc(7,-98,2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#713d37';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-86,old?7:5,old?0:0,Math.PI);ctx.stroke();
+ if(old){ctx.strokeStyle='#4a2525';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-13,-107);ctx.lineTo(-4,-109);ctx.moveTo(4,-109);ctx.lineTo(13,-107);ctx.stroke()}
+ ctx.fillStyle='#172630';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(name,0,17);ctx.restore()}
+function render(){ctx.clearRect(0,0,1280,720);drawFloor();
+ // walls / locker area
+ ctx.fillStyle='#d7dede';ctx.fillRect(0,130,1280,16);ctx.fillStyle='#7d8c91';ctx.fillRect(0,325,1280,12);
+ door(55,'FEMININO');door(255,'MASCULINO');door(555,'ROUPARIA');
+ ctx.fillStyle='#f3ead9';ctx.font='bold 18px sans-serif';ctx.textAlign='left';ctx.fillText('BALNEÁRIO DO HOTEL',45,42);
+ // laundry racks
+ ctx.strokeStyle='#3c4d54';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(760,160);ctx.lineTo(1190,160);ctx.moveTo(770,160);ctx.lineTo(770,315);ctx.moveTo(1180,160);ctx.lineTo(1180,315);ctx.stroke();for(let i=0;i<8;i++){let x=795+i*49;ctx.strokeStyle='#a98c65';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,160);ctx.lineTo(x,177);ctx.stroke();ctx.fillStyle=['#e8e4d9','#d5dfe6','#8cabc0','#eee0cf'][i%4];ctx.fillRect(x-17,178,34,72);ctx.strokeStyle='#53646d';ctx.lineWidth=1;ctx.strokeRect(x-17,178,34,72)}
+ locker(70,'FRED');locker(205,'RODRIGO');locker(340,'FRANCISCO');
+ ctx.fillStyle='#48565c';ctx.font='bold 14px sans-serif';ctx.fillText('CACIFOS',72,590);
+ // counter
+ ctx.fillStyle='#73503a';ctx.fillRect(490,570,300,65);ctx.fillStyle='#9c7452';ctx.fillRect(500,560,280,18);ctx.fillStyle='#dfd5c6';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('BALCÃO DE ENTREGA',640,608);
+ // laundry basket and missing clothes
+ ctx.fillStyle='#435d68';ctx.fillRect(830,565,95,80);ctx.fillStyle='#b8c5c8';ctx.fillRect(838,572,79,12);ctx.strokeStyle='#d3dcde';ctx.lineWidth=3;for(let x=850;x<910;x+=16){ctx.beginPath();ctx.moveTo(x,585);ctx.lineTo(x,635);ctx.stroke()}ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText('SEM STOCK',877,660);
+ // guests
+ guests.forEach((g,i)=>{if(!g.done){person(g.x,g.y,1,[ '#5c7c92','#8b9b75','#536e8b','#a36b53','#6f8290'][i],['#342b26','#5a4639','#292a2b','#42302a','#2e2827'][i],g.name,false,frame*.04+i)}});
+ // old lady fixed beside desk
+ person(680,510,1.22,'#7c3f52','#101014','D. Celeste',true,frame*.04);
+ person(player.x,player.y,1.08,'#287d83','#382b25','TU',false,frame*.06);
+ // interaction marker
+ if(near>=0){let g=guests[near];ctx.strokeStyle='#f6b44d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(g.x,g.y-100,29,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#172b38';ctx.beginPath();ctx.arc(g.x,g.y-135,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.fillText('E',g.x,g.y-129)}
+ // sunlight windows
+ ctx.fillStyle='#d5eff6';ctx.fillRect(1090,25,135,75);ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.strokeRect(1090,25,135,75);ctx.beginPath();ctx.moveTo(1157,25);ctx.lineTo(1157,100);ctx.moveTo(1090,62);ctx.lineTo(1225,62);ctx.stroke();
+}
+function update(){frame++;near=-1;let best=1e9;guests.forEach((g,i)=>{if(g.done)return;let d=Math.hypot(player.x-g.x,player.y-g.y);if(d<best){best=d;near=i}});if(best>105)near=-1;render();requestAnimationFrame(update)}
+function refresh(){ $('rep').textContent=rep;$('served').textContent=served+'/5';$('clock').textContent='08:'+String(Math.max(0,seconds%60)).padStart(2,'0');$('progress').style.width=(served/5*100)+'%';$('queue').innerHTML=guests.map(g=>'<div class="guest"><div class="avatar">'+(g.done?'✓':'👤')+'</div><div><b>'+g.name+'</b><span>'+g.job+'</span></div><div class="tag">'+(g.done?'feito':'à espera')+'</div></div>').join('');}
+function deliver(type){let i=near;if(i<0){say('Chegue-se a um funcionário primeiro, homem! Não tenho olhos na nuca!');return}let g=guests[i];if(g.done){say('Este já foi atendido. Próximo, porra!');return}g.done=true;served++;rep=Math.max(0,rep-(type==='empty'?8:4));let line=type==='empty'?'Não há roupa? Mas que raio de lavandaria é esta?!':type==='shirt'?'Toma lá uma camisa. É pequena, mas hoje é o que há.':'Toma lá umas calças. São largas e estão rasgadas, não faças perguntas.';say(line,'Tu');setTimeout(()=>say(guestLines[i][type==='empty'?0:1],g.name),1200);setTimeout(()=>say(oldLines[(i+complaint++)%oldLines.length]),3000);refresh();if(served===5)setTimeout(()=>{say('Acabou o turno! E amanhã quero toda a gente aqui às seis! Ide mas é trabalhar, cambada!');$('objective').innerHTML='<strong>Turno concluído!</strong> Sobreviveste à rouparia. Reputação final: '+rep+'.';},3500)}
+function complain(){say(oldLines[complaint++%oldLines.length]);rep=Math.max(0,rep-1);refresh()}
+function interact(){if(near>=0){let g=guests[near];say(guestLines[near][0],g.name)}else say('Não está ninguém perto. Vá lá, mexa essas pernas!')}
+function move(dx,dy){if(!running)return;player.x=Math.max(35,Math.min(1240,player.x+dx));player.y=Math.max(220,Math.min(690,player.y+dy));player.dir=dx||player.dir}
+const keys={};window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='e')interact();if(k===' ')complain()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function loop(){if(running){let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(dx||dy){let n=Math.hypot(dx,dy);move(dx/n*3.1,dy/n*3.1)}}requestAnimationFrame(loop)}
+$('startBtn').onclick=()=>{$('start').style.display='none';running=true;say('Bom dia? Bom dia é o tanas! Vá, toca a trabalhar!');refresh()};
+$('complain').onclick=complain;$('shirt').onclick=()=>deliver('shirt');$('pants').onclick=()=>deliver('pants');$('empty').onclick=()=>deliver('empty');$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇 Áudio desligado':'🔊 Áudio ligado';if(muted&&'speechSynthesis'in window)speechSynthesis.cancel()};
+$('reset').onclick=()=>{guests.forEach(g=>g.done=false);served=0;rep=100;seconds=480;complaint=0;player.x=610;player.y=520;refresh();say('Outra vez? Ai, minha Nossa Senhora... lá vamos nós!')};
+c.addEventListener('click',e=>{let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*1280/r.width,y=(e.clientY-r.top)*720/r.height;player.x=x;player.y=y});
+refresh();update();loop();
+setInterval(()=>{if(running&&seconds>0){seconds--;refresh()}},1000);
+if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>{};
+})();
+</script>
+</body></html>
