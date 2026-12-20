@@ -46,6 +46,7 @@ const guests=[
 {name:'Rodrigo',job:'Bar',x:800,y:285,h:1.9,done:false,kind:'pants'},
 {name:'Francisco',job:'Cozinha',x:1010,y:280,h:1.85,done:false,kind:'shirt'}
 ];
+guests.forEach((g,i)=>{g.targetX=g.x;g.x=i<3?-55:1335;g.arrived=false;});
 const oldLines=[
 'Ai, que já é cedo... estou cansada! Ainda nem tomei o meu café e já me estão a chatear. Vão mas é dar uma volta!',
 'Ó homem, tenha paciência! Uma camisa de cada vez, pá! Não enfie duas camisas ao mesmo tempo, que isto não é um saco sem fundo!',
@@ -113,7 +114,7 @@ function render(){ctx.clearRect(0,0,1280,720);drawFloor();
  // sunlight windows
  ctx.fillStyle='#d5eff6';ctx.fillRect(1090,25,135,75);ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.strokeRect(1090,25,135,75);ctx.beginPath();ctx.moveTo(1157,25);ctx.lineTo(1157,100);ctx.moveTo(1090,62);ctx.lineTo(1225,62);ctx.stroke();
 }
-function update(){frame++;near=-1;let best=1e9;guests.forEach((g,i)=>{if(g.done)return;let d=Math.hypot(player.x-g.x,player.y-g.y);if(d<best){best=d;near=i}});if(best>105)near=-1;render();requestAnimationFrame(update)}
+function update(){frame++;near=-1;let best=1e9;guests.forEach((g,i)=>{if(!g.arrived){let step=Math.sign(g.targetX-g.x)*1.7;g.x+=step;if(Math.abs(g.targetX-g.x)<3){g.x=g.targetX;g.arrived=true}}if(g.done)return;let d=Math.hypot(player.x-g.x,player.y-g.y);if(d<best){best=d;near=i}});if(best>105)near=-1;render();requestAnimationFrame(update)}
 function refresh(){ $('rep').textContent=rep;$('served').textContent=served+'/5';$('clock').textContent='08:'+String(Math.max(0,seconds%60)).padStart(2,'0');$('progress').style.width=(served/5*100)+'%';$('queue').innerHTML=guests.map(g=>'<div class="guest"><div class="avatar">'+(g.done?'✓':'👤')+'</div><div><b>'+g.name+'</b><span>'+g.job+'</span></div><div class="tag">'+(g.done?'feito':'à espera')+'</div></div>').join('');}
 function deliver(type){let i=near;if(i<0){say('Chegue-se a um funcionário primeiro, homem! Não tenho olhos na nuca!');return}let g=guests[i];if(g.done){say('Este já foi atendido. Próximo, porra!');return}g.done=true;served++;rep=Math.max(0,rep-(type==='empty'?8:4));let line=type==='empty'?'Não há roupa? Mas que raio de lavandaria é esta?!':type==='shirt'?'Toma lá uma camisa. É pequena, mas hoje é o que há.':'Toma lá umas calças. São largas e estão rasgadas, não faças perguntas.';say(line,'Tu');setTimeout(()=>say(guestLines[i][type==='empty'?0:1],g.name),1200);setTimeout(()=>say(oldLines[(i+complaint++)%oldLines.length]),3000);refresh();if(served===5)setTimeout(()=>{say('Acabou o turno! E amanhã quero toda a gente aqui às seis! Ide mas é trabalhar, cambada!');$('objective').innerHTML='<strong>Turno concluído!</strong> Sobreviveste à rouparia. Reputação final: '+rep+'.';},3500)}
 function complain(){say(oldLines[complaint++%oldLines.length]);rep=Math.max(0,rep-1);refresh()}
