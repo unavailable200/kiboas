@@ -94,7 +94,7 @@ function person(x,y,scale,color,hair,name,old=false,walk=0){ctx.save();ctx.trans
  ctx.fillStyle='#172630';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(name,0,17);ctx.restore()}
 function render(){ctx.clearRect(0,0,1280,720);drawFloor();
  // chão imundo: montes de roupa suja espalhados pela rouparia
- for(let i=0;i<34;i++){let x=(i*173+57)%1240,y=350+(i*97)%340;ctx.save();ctx.translate(x,y);ctx.rotate((i%7-3)*.16);ctx.fillStyle=['#7b7770','#5b6670','#b3a58e','#6b5149','#9b9b91'][i%5];ctx.beginPath();ctx.ellipse(0,0,22+(i%4)*5,10+(i%3)*4,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#514c47';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(13,2);ctx.stroke();ctx.restore();}
+ for(let i=0;i<240;i++){let x=(i*173+57)%1240,y=350+(i*97)%340;ctx.save();ctx.translate(x,y);ctx.rotate((i%7-3)*.16);ctx.fillStyle=['#7b7770','#5b6670','#b3a58e','#6b5149','#9b9b91'][i%5];ctx.beginPath();ctx.ellipse(0,0,22+(i%4)*5,10+(i%3)*4,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#514c47';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(13,2);ctx.stroke();ctx.restore();}
  // ratos a atravessar o chão
  for(let i=0;i<3;i++){let rx=(frame*2.3+i*420)%1300,ry=440+i*73;ctx.fillStyle='#514b4c';ctx.beginPath();ctx.ellipse(rx,ry,13,7,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(rx+11,ry-3,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#514b4c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(rx-12,ry);ctx.quadraticCurveTo(rx-27,ry-9,rx-31,ry+2);ctx.stroke();ctx.fillStyle='#efc4c4';ctx.beginPath();ctx.arc(rx+14,ry-5,1.5,0,Math.PI*2);ctx.fill();}
  // walls / locker area
