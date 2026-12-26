@@ -29,7 +29,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10191d}
 (()=>{
 const c=document.getElementById('game'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
 const laundryPhoto=new Image();laundryPhoto.src='20261220_085423.jpg';
-let speechState={text:'',who:'',until:0},litter=[],passers=[{x:1370,y:600,s:.92,c:'#527b87',h:'#382a22',n:'HÓSPEDE'}];
+let speechState={text:'',who:'',until:0},litter=[];
 let running=true,muted=false,rep=100,served=0,seconds=480,last=0,frame=0,active=0,near=-1,nearNpc='',complaint=0, directorX=-110,directorArrived=false,directorSpoken=false,shortyX=-100,shortyEntered=false,shortySpoken=false,shortyDir=1,milagresX=1370,milagresEntered=false,milagresTalkTick=0,maidX=112,fatX=-100,fatEntered=false,fatSleepTick=0,fatSleeping=false,rapperX=-170,rapperEntered=false,rapperTalked=false,angolanX=1450,angolanEntered=false,angolanTalked=false;
 const player={x:610,y:680,dir:1};
 const guests=[
@@ -72,8 +72,12 @@ function say(text,who='Sra. Reformada'){
   const maleNames=pool.filter(v=>/male|mascul|man|david|daniel|jorge|ricardo|rui|jo[aã]o|pedro|tiago|miguel|duarte|antonio|ant[oó]nio|tom[aá]s|bruno|paulo/i.test(v.name)&&!femaleNames.includes(v));
   const chosen=isOldLady?(femaleNames.length?femaleNames:pool):isFatMan?(maleNames.length?maleNames:pool.filter(v=>!femaleNames.includes(v))):female?(femaleNames.length?femaleNames:pool):(maleNames.length?maleNames:pool);
   if(chosen.length)u.voice=chosen[0];
-  u.rate=isOldLady ? .76 : isFatMan ? .82 : who==='Milagres' ? .94 : who==='Homem das comissões' ? 1.08 : 1;
-  u.pitch=isOldLady ? .72 : isFatMan ? .58 : female ? 1.08 : who==='Milagres' ? .68 : who==='Homem das comissões' ? .78 : .86;
+  // Vozes portuguesas: a interpretação é aproximada e depende das vozes instaladas no dispositivo.
+  u.volume=1;
+  u.rate=isOldLady ? .88 : isFatMan ? 1.22 : who==='Milagres' ? .94 : who==='Homem das comissões' ? 1.08 : 1;
+  u.pitch=isOldLady ? .60 : isFatMan ? .48 : female ? 1.02 : who==='Milagres' ? .68 : who==='Homem das comissões' ? .78 : .86;
+  if(isOldLady)u.text=String(text).replace(/[,;:]/g,'…').replace(/!/g,'!!');
+  if(isFatMan)u.text=String(text).replace(/\. /g,'… ').replace(/!/g,'!!');
   speechSynthesis.speak(u);
  }
 }
@@ -267,13 +271,10 @@ function render(){
  litter.forEach(item=>{ctx.save();ctx.translate(item.x,item.y);ctx.rotate(item.r);ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(2,8,12,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=item.kind==='copo'?'#dce8e7':item.kind==='papel'?'#f4eee0':'#b8a47a';ctx.beginPath();if(item.kind==='copo'){ctx.moveTo(-7,-12);ctx.lineTo(7,-12);ctx.lineTo(5,7);ctx.lineTo(-5,7)}else{ctx.moveTo(-10,-7);ctx.lineTo(8,-10);ctx.lineTo(11,7);ctx.lineTo(-8,9)}ctx.closePath();ctx.fill();ctx.strokeStyle='#657078';ctx.stroke();ctx.restore()});
  // Roupa a cair discretamente da zona da rouparia, sem desenhar uma segunda lavandaria artificial.
  for(let j=0;j<4;j++){const px=620+j*17+Math.sin(frame*.055+j)*9,py=400+((frame*1.35+j*51)%105);ctx.save();ctx.translate(px,py);ctx.rotate(Math.sin(frame*.035+j)*.3);ctx.fillStyle=['#f3f0e8','#315f96','#dce5e8','#879eb0'][j];ctx.shadowColor='#0007';ctx.shadowBlur=5;ctx.beginPath();ctx.moveTo(-8,-12);ctx.lineTo(9,-10);ctx.lineTo(12,9);ctx.lineTo(2,14);ctx.lineTo(-10,8);ctx.closePath();ctx.fill();ctx.restore();}
- // Pessoas a atravessar o corredor.
- passers.forEach((p,i)=>{p.x+=i===0?-1.35:1.1;if(p.x< -190)p.x=1380;if(p.x>1400)p.x=-180;person(p.x,p.y,p.s*.72,p.c,p.h,p.n,false,frame*.06+i)});
+ // Corredor livre: removidos os transeuntes que atravessavam a fila e tapavam as personagens.
  // Clientes e equipa: mantêm-se as personagens e o contexto, agora sem o cenário vetorial caótico.
  guests.forEach((g,i)=>{if(!g.done){person(g.x,g.y,Math.min(.64,g.h*.34),['#5c7c92','#8b9b75','#536e8b','#a36b53','#6f8290'][i],['#342b26','#5a4639','#292a2b','#42302a','#2e2827'][i],g.name,false,frame*.04+i)}});
- // Camareiras de fundo ocultadas para evitar sobreposição com personagens interativos.
- if(running){maidX-=6.5;if(maidX< -160)maidX=-160;}
- if(maidX> -40)drawMaid(maidX,615,frame);
+ // Sem funcionária em corrida nesta zona: mantém a fila e o corredor desimpedidos.
  if(frame>360&&frame<900&&guests[2].x> -100){ctx.fillStyle='#fff';ctx.font='bold 25px sans-serif';ctx.fillText('Z z z',guests[2].x+25,guests[2].y-115);}
  // Sr. Gordo: chega, encosta-se, adormece de pé, senta-se e reclama.
  if(running&&!fatEntered){fatX=Math.min(580,fatX+1.6);if(fatX>=580){fatEntered=true;fatSleepTick=0;}}
@@ -310,11 +311,16 @@ function deliver(type){let i=near;if(i<0){say('Chegue-se a um funcionário prime
 function complain(){const lines=['A receção pediu uma camisa passada, não um mapa do tesouro!','O hóspede espera há 40 minutos. Já viu a máquina de secar fazer check-in mais depressa.','Mais uma reclamação: a toalha veio dobrada em forma de ponto de interrogação.','O telefone não para, a fila não anda e alguém meteu uma meia molhada no livro de ocorrências.','Se perguntarem pelo pequeno-almoço, digam que está dentro da máquina 3.','A receção quer quartos prontos, a lavandaria quer férias e eu quero um café intravenoso.'];say(lines[complaint++%lines.length],'Tu');rep=Math.max(0,rep-1);refresh()}
 function throwTrash(kind='papel'){litter.push({x:Math.max(25,Math.min(1255,player.x+Math.random()*34-17)),y:Math.max(350,Math.min(700,player.y+22)),kind,r:Math.random()*.8-.4});say(kind==='copo'?'Mais um copo no chão. A receção agora também é equipa de limpeza.':'Papel para o chão! A sustentabilidade pediu transferência para outro hotel.','Tu');rep=Math.max(0,rep-2);refresh()}
 function cleanTrash(){if(!litter.length){say('O chão está limpo. Aproveita este momento histórico.','Tu');return}let nearest=0,best=Infinity;litter.forEach((v,i)=>{const d=Math.hypot(player.x-v.x,player.y-v.y);if(d<best){best=d;nearest=i}});if(best>150){say('Chega-te ao lixo primeiro. Não temos braços telescópicos.','Tu');return}litter.splice(nearest,1);say('Apanhaste o lixo. A receção registou este milagre no livro de ocorrências.','Tu');rep=Math.min(100,rep+1);refresh()}
-function interact(){if(nearNpc==='Sra. Reformada'){say('Ó meu querido, já tenho idade para estar reformada e continuo a tratar desta confusão! Não me misture as toalhas com os lençóis!','Sra. Reformada');return}if(nearNpc==='Senhor Gordo'){say('Eh pá... está difícil. Vou mas é pôr baixa. Deixe-me só descansar mais cinco minutos.','Senhor Gordo');return}if(nearNpc){const lines={'Homem das comissões':'Então, e as comissões?','Milagres':'Preciso de uma farda limpa para a receção! E que cheiro é este?!','Diretora':'Quero saber quem deixou isto neste estado!','Funcionário que fala inglês':'Hello! I need a clean uniform, please.','Sr. Angolano':'Ganda dica! Hoje é que vai ser!'};say(lines[nearNpc]||'Bom dia.',nearNpc);return}if(near>=0){let g=guests[near];say(guestLines[near][0],g.name)}}
-function move(dx,dy){if(!running)return;const nx=Math.max(35,Math.min(1240,player.x+dx)),ny=Math.max(220,Math.min(690,player.y+dy));const obstacles=guests.filter(g=>g.arrived&&!g.done).map(g=>({x:g.x,y:g.y}));obstacles.push({x:760,y:430},{x:fatX,y:430},{x:210,y:430},{x:390,y:430},{x:900,y:430},{x:1080,y:430},{x:1220,y:430});if(obstacles.some(o=>Math.hypot(nx-o.x,ny-o.y)<58))return;player.x=nx;player.y=ny;player.dir=dx||player.dir}
+function interact(){if(nearNpc==='Sra. Reformada'){say('Ó meu querido, já tenho idade para estar reformada e continuo a tratar desta confusão! Não me misture as toalhas com os lençóis!','Sra. Reformada');return}if(nearNpc==='Senhor Gordo'){say('Eh pá, está difícil… está mesmo difícil! Falo depressa porque já estou farto disto. Vou mas é pôr baixa, homem!','Senhor Gordo');return}if(nearNpc){const lines={'Homem das comissões':'Então, e as comissões?','Milagres':'Preciso de uma farda limpa para a receção! E que cheiro é este?!','Diretora':'Quero saber quem deixou isto neste estado!','Funcionário que fala inglês':'Hello! I need a clean uniform, please.','Sr. Angolano':'Ganda dica! Hoje é que vai ser!'};say(lines[nearNpc]||'Bom dia.',nearNpc);return}if(near>=0){let g=guests[near];say(guestLines[near][0],g.name)}}
+function blockedAt(x,y){
+ const people=guests.filter(g=>g.arrived&&!g.done).map(g=>({x:g.x,y:g.y,r:66}));
+ people.push({x:760,y:430,r:72},{x:fatX,y:430,r:78},{x:210,y:430,r:68},{x:390,y:430,r:68},{x:900,y:430,r:72},{x:1080,y:430,r:72},{x:1220,y:430,r:72});
+ return people.some(p=>Math.hypot(x-p.x,y-p.y)<p.r);
+}
+function move(dx,dy){if(!running)return;const nx=Math.max(35,Math.min(1240,player.x+dx)),ny=Math.max(220,Math.min(690,player.y+dy));if(blockedAt(nx,ny))return;player.x=nx;player.y=ny;player.dir=dx||player.dir}
 const keys={};window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='e')interact();if(k===' ')complain();if(k==='t')throwTrash('papel');if(k==='g')throwTrash('copo');if(k==='x')cleanTrash();if(k==='m'){muted=!muted;if(muted&&'speechSynthesis'in window)speechSynthesis.cancel();refresh()}});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function loop(){if(running){let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(dx||dy){let n=Math.hypot(dx,dy);move(dx/n*3.1,dy/n*3.1)}}requestAnimationFrame(loop)}
-c.addEventListener('click',e=>{let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*1280/r.width,y=(e.clientY-r.top)*720/r.height;player.x=x;player.y=y});
+c.addEventListener('click',e=>{let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*1280/r.width,y=(e.clientY-r.top)*720/r.height;if(!blockedAt(x,y)){player.x=x;player.y=y}});
 $('gameControls').addEventListener('click',e=>{const action=e.target.dataset.action;if(!action)return;if(action==='talk')interact();if(action==='complain')complain();if(action==='paper')throwTrash('papel');if(action==='cup')throwTrash('copo');if(action==='clean')cleanTrash();if(action==='audio'){muted=!muted;if(muted&&'speechSynthesis'in window)speechSynthesis.cancel();refresh()}});
 refresh();update();loop();
 
