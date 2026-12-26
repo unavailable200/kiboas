@@ -4,23 +4,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KIBOAS Lavandaria — Turno do Inferno</title>
 <style>
-:root{--ink:#17212b;--muted:#607080;--paper:#f5f7f8;--blue:#276b86;--orange:#f29c38}
-*{box-sizing:border-box}body{margin:0;background:#aeb8bb;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);width:100vw;height:100vh;overflow:hidden}
-.shell{width:100vw;height:100vh;overflow:hidden}
-header{display:flex;align-items:center;justify-content:space-between;padding:15px 22px;background:#172b38;color:#fff;gap:15px}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#ffd27b,#e8873c);display:grid;place-items:center;font-size:23px;box-shadow:inset 0 2px 4px #fff8}.brand h1{font-size:17px;letter-spacing:.08em;margin:0}.brand small{display:block;color:#a9c1cd;font-size:11px;letter-spacing:.16em;margin-top:3px}
-.topstats{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}.stat{background:#ffffff12;border:1px solid #ffffff20;border-radius:11px;padding:7px 12px;font-size:12px;color:#c5d5dc}.stat b{color:#fff;font-size:15px;margin-left:5px}
-main{padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:15px}.stage{min-width:0}.canvas-wrap{position:relative;border-radius:15px;overflow:hidden;background:#aeb9bd;border:1px solid #aeb8bb;box-shadow:0 8px 22px #17212b18}
-canvas{display:block;width:100vw;height:100vh;aspect-ratio:auto;cursor:crosshair}
-#gameControls{position:fixed;right:14px;bottom:14px;z-index:5;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;max-width:min(640px,94vw)}#gameControls button{border:1px solid #ffffff55;border-radius:10px;padding:10px 12px;background:#172b38ef;color:#fff;font-weight:800;font-size:11px;box-shadow:0 3px 12px #0004;cursor:pointer}#gameControls button:active{transform:translateY(2px);background:#b65e29}@media(max-width:600px){#gameControls{left:8px;right:8px;bottom:8px;justify-content:center}#gameControls button{flex:1 1 28%;padding:11px 6px;font-size:10px}}
-.hud{position:absolute;left:14px;top:13px;display:flex;gap:7px;pointer-events:none}.chip{padding:7px 10px;border-radius:9px;background:#132631d9;color:#fff;font-size:11px;letter-spacing:.04em;backdrop-filter:blur(8px)}.chip strong{color:#ffd27b}
-.bubble{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:85%;padding:11px 16px;border-radius:12px;background:#142833ed;color:#fff;text-align:center;font-size:13px;box-shadow:0 6px 20px #0003;pointer-events:none;transition:opacity .2s}.bubble b{color:#ffd27b}
-.below{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 3px 0;color:#62717b;font-size:11px;flex-wrap:wrap}.keys kbd{font:inherit;background:#e6ecef;border:1px solid #c8d1d6;border-bottom-width:2px;border-radius:5px;padding:2px 6px;color:#273d49}
-.panel{display:flex;flex-direction:column;gap:11px}.card{background:#fff;border:1px solid #e1e8eb;border-radius:14px;padding:13px;box-shadow:0 3px 10px #17212b08}.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.12em;margin:0 0 10px;color:#536572}.objective{font-size:13px;line-height:1.45;color:#334652}.objective strong{color:#b15c26}.queue{display:flex;flex-direction:column;gap:7px}.guest{display:flex;align-items:center;gap:9px;padding:8px;background:#f4f7f8;border-radius:9px;font-size:12px}.avatar{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#dbe8ed;font-size:17px}.guest span{display:block;color:#73818a;font-size:10px;margin-top:2px}.guest .tag{margin-left:auto;color:#b45e2d;font-weight:700;font-size:9px;text-transform:uppercase}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.btn{border:0;border-radius:9px;padding:10px 8px;font-weight:700;font-size:11px;cursor:pointer;background:#e8eff2;color:#263c49;transition:.15s}.btn:hover{transform:translateY(-1px);filter:brightness(.98)}.btn.primary{background:#246b83;color:white}.btn.warn{background:#f9e4d2;color:#9c4a20}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.speech{font-size:12px;line-height:1.5;color:#475b67;min-height:62px}.speaker{color:#b65e29;font-weight:800}.meter{height:7px;background:#e8edef;border-radius:9px;overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e9a23c,#d45d37);transition:width .25s}.foot{padding:11px 18px;background:#edf2f4;color:#78868e;font-size:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.overlay{position:absolute;inset:0;background:#122630c9;display:grid;place-items:center;color:#fff;text-align:center;padding:25px;backdrop-filter:blur(4px)}.overlaybox{max-width:460px}.overlay h2{font-size:clamp(25px,4vw,42px);margin:0 0 8px}.overlay p{line-height:1.55;color:#d4e0e5;font-size:14px}.overlay button{border:0;border-radius:10px;background:#f3a448;color:#182a34;font-weight:900;padding:13px 22px;font-size:14px;cursor:pointer;margin-top:8px}
-@media(max-width:900px){main{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.panel .card:last-child{grid-column:1/-1}}
-@media(max-width:560px){body{padding:0}.shell{border-radius:0}.topstats{gap:4px}.stat{padding:6px;font-size:10px}main{padding:8px}.panel{grid-template-columns:1fr}.panel .card:last-child{grid-column:auto}.brand h1{font-size:14px}}
+:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10191d}
+.shell{position:fixed;inset:0;overflow:hidden;background:#10191d}
+#game{position:absolute;width:100vw;height:100vh;inset:0;display:block;object-fit:contain;cursor:crosshair}
+#gameControls{position:fixed;z-index:5;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:min(760px,calc(100vw - 24px));padding:10px;border:1px solid #ffffff25;border-radius:16px;background:linear-gradient(180deg,#172b38dc,#101c25ed);backdrop-filter:blur(14px);box-shadow:0 12px 35px #0007}
+#gameControls button{border:1px solid #ffffff30;border-radius:10px;padding:11px 15px;background:#f3f5f4;color:#17252d;font-weight:800;font-size:12px;letter-spacing:.01em;cursor:pointer;transition:transform .15s,background .15s}
+#gameControls button:hover{transform:translateY(-2px);background:#ffd28a}
+#gameControls button:active{transform:translateY(1px)}
+@media(max-width:600px){#gameControls{bottom:max(8px,env(safe-area-inset-bottom));gap:5px;padding:7px}#gameControls button{flex:1 1 28%;padding:10px 5px;font-size:10px}}
 </style>
 </head>
 <body>
@@ -245,81 +238,53 @@ function drawFatMan(x,y,t,pose='lean'){
  if(sleeping){let p=1+Math.sin(t*.12)*.18;ctx.save();ctx.translate(38,headY-18);ctx.rotate(-.16);ctx.scale(p,p);ctx.fillStyle='#fff';ctx.font='bold 48px sans-serif';ctx.fillText('Z',0,0);ctx.font='bold 34px sans-serif';ctx.fillText('z',36,-32);ctx.font='bold 24px sans-serif';ctx.fillText('z',62,-56);ctx.restore();ctx.fillStyle='#dce8ed';ctx.font='bold 12px sans-serif';ctx.fillText('RONC...',48,headY+36);}
  ctx.restore();
 }
-function render(){ctx.clearRect(0,0,1280,720);drawFloor();
- litter.forEach(item=>{ctx.save();ctx.translate(item.x,item.y);ctx.rotate(item.r);ctx.fillStyle='rgba(0,0,0,.24)';ctx.beginPath();ctx.ellipse(2,8,12,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=item.kind==='copo'?'#dce8e7':item.kind==='papel'?'#f4eee0':'#b8a47a';ctx.beginPath();if(item.kind==='copo'){ctx.moveTo(-7,-12);ctx.lineTo(7,-12);ctx.lineTo(5,7);ctx.lineTo(-5,7)}else{ctx.moveTo(-10,-7);ctx.lineTo(8,-10);ctx.lineTo(11,7);ctx.lineTo(-8,9)}ctx.closePath();ctx.fill();ctx.strokeStyle='#657078';ctx.stroke();ctx.restore()});
- // chão imundo: montes de roupa suja espalhados pela rouparia
- for(let i=0;i<240;i++){let x=(i*173+57)%1240,y=350+(i*97)%340;ctx.save();ctx.translate(x,y);ctx.rotate((i%7-3)*.16);ctx.fillStyle=['#244e83','#e8edf2','#315f96','#f7f8f6','#193d70'][i%5];ctx.beginPath();if(i%2===0){ctx.moveTo(-17,-17);ctx.lineTo(17,-17);ctx.lineTo(21,12);ctx.lineTo(10,17);ctx.lineTo(5,9);ctx.lineTo(-5,17);ctx.lineTo(-19,11);ctx.closePath()}else{ctx.moveTo(-18,-16);ctx.lineTo(18,-16);ctx.lineTo(14,0);ctx.lineTo(12,22);ctx.lineTo(3,22);ctx.lineTo(0,2);ctx.lineTo(-4,22);ctx.lineTo(-14,22);ctx.lineTo(-13,0);ctx.closePath()}ctx.fill();ctx.strokeStyle='#514c47';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#d7d0c4';ctx.fillRect(-6,-14,12,4);ctx.restore();}
- // ratos a atravessar o chão
- {let rx=(frame*2.3+Math.sin(frame*.013)*460+640)%1300,ry=470+Math.sin(frame*.009)*125;ctx.fillStyle='#514b4c';ctx.beginPath();ctx.ellipse(rx,ry,13,7,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(rx+11,ry-3,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#514b4c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(rx-12,ry);ctx.quadraticCurveTo(rx-27,ry-9,rx-31,ry+2);ctx.stroke();ctx.fillStyle='#efc4c4';ctx.beginPath();ctx.arc(rx+14,ry-5,1.5,0,Math.PI*2);ctx.fill();}
- // baratas e formigas gigantes a passear pelo chão
- for(let i=0;i<3;i++){let bx=(frame*(1.4+i*.13)+i*401)%1280,by=420+(i*101)%260;let sc=.62;ctx.save();ctx.translate(bx,by);ctx.scale(sc,sc);ctx.strokeStyle='#35251b';ctx.lineWidth=3;for(let side of [-1,1])for(let j=0;j<3;j++){ctx.beginPath();ctx.moveTo(side*4,-1);ctx.lineTo(side*(12+j*2),-9+j*9);ctx.stroke()}ctx.fillStyle='#6b351d';ctx.beginPath();ctx.ellipse(-8,0,10,7,-.2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9a5127';ctx.beginPath();ctx.ellipse(4,0,12,8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#211713';ctx.beginPath();ctx.arc(15,-1,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#211713';ctx.beginPath();ctx.moveTo(16,-5);ctx.lineTo(23,-12);ctx.moveTo(13,-5);ctx.lineTo(17,-14);ctx.stroke();ctx.restore();}
- // Sem formigas: apenas três baratas pequenas e um rato.
- // walls / locker area
- ctx.fillStyle='#d7dede';ctx.fillRect(0,130,1280,16);ctx.fillStyle='#7d8c91';ctx.fillRect(0,325,1280,12);
- // Balneários abertos: portas escancaradas, água e lixo no chão.
- drawOpenRoom(35,'FEMININO');drawOpenRoom(235,'MASCULINO');drawLaundryRoom(535);
- ctx.fillStyle='#f3ead9';ctx.font='bold 18px sans-serif';ctx.textAlign='left';ctx.fillText('ROUPARIA KIBOAS',45,42);
- // laundry racks
- ctx.strokeStyle='#3c4d54';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(760,160);ctx.lineTo(1190,160);ctx.moveTo(770,160);ctx.lineTo(770,315);ctx.moveTo(1180,160);ctx.lineTo(1180,315);ctx.stroke();for(let i=0;i<8;i++){let x=795+i*49;ctx.strokeStyle='#a98c65';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,160);ctx.lineTo(x,177);ctx.stroke();ctx.fillStyle=['#e8e4d9','#d5dfe6','#8cabc0','#eee0cf'][i%4];ctx.fillRect(x-17,178,34,72);ctx.strokeStyle='#53646d';ctx.lineWidth=1;ctx.strokeRect(x-17,178,34,72)}
- ['JOÃO','FRED','MÁRIO','ALEXANDRA','DIEGO','NUNO','DENISE'].forEach((name,i)=>locker(28+i*94,name));
- ctx.fillStyle='#48565c';ctx.font='bold 14px sans-serif';ctx.fillText('CACIFOS DOS FUNCIONÁRIOS',28,590);
- // counter
- ctx.fillStyle='#73503a';ctx.fillRect(490,570,300,65);ctx.fillStyle='#9c7452';ctx.fillRect(500,560,280,18);ctx.fillStyle='#dfd5c6';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('BALCÃO DE ENTREGA',640,608);
- // laundry basket and missing clothes
- ctx.fillStyle='#435d68';ctx.fillRect(830,565,95,80);ctx.fillStyle='#b8c5c8';ctx.fillRect(838,572,79,12);ctx.strokeStyle='#d3dcde';ctx.lineWidth=3;for(let x=850;x<910;x+=16){ctx.beginPath();ctx.moveTo(x,585);ctx.lineTo(x,635);ctx.stroke()}ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText('SEM STOCK',877,660);
- // pessoas a atravessar o corredor da lavandaria.
+function render(){
+ ctx.clearRect(0,0,1280,720);
+ // A fotografia original da Kiboas é o cenário inteiro: sem paredes, cacifos ou balcões desenhados por cima.
+ drawFloor();
+ // Vinheta suave para dar profundidade sem esconder a lavandaria real.
+ const shade=ctx.createLinearGradient(0,0,0,720);shade.addColorStop(0,'rgba(9,20,25,.08)');shade.addColorStop(.58,'rgba(9,20,25,0)');shade.addColorStop(1,'rgba(7,15,19,.34)');ctx.fillStyle=shade;ctx.fillRect(0,0,1280,720);
+ // Sombra de contacto e pequenos objetos de lixo que o jogador pode apanhar.
+ litter.forEach(item=>{ctx.save();ctx.translate(item.x,item.y);ctx.rotate(item.r);ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(2,8,12,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=item.kind==='copo'?'#dce8e7':item.kind==='papel'?'#f4eee0':'#b8a47a';ctx.beginPath();if(item.kind==='copo'){ctx.moveTo(-7,-12);ctx.lineTo(7,-12);ctx.lineTo(5,7);ctx.lineTo(-5,7)}else{ctx.moveTo(-10,-7);ctx.lineTo(8,-10);ctx.lineTo(11,7);ctx.lineTo(-8,9)}ctx.closePath();ctx.fill();ctx.strokeStyle='#657078';ctx.stroke();ctx.restore()});
+ // Roupa a cair discretamente da zona da rouparia, sem desenhar uma segunda lavandaria artificial.
+ for(let j=0;j<4;j++){const px=620+j*17+Math.sin(frame*.055+j)*9,py=400+((frame*1.35+j*51)%105);ctx.save();ctx.translate(px,py);ctx.rotate(Math.sin(frame*.035+j)*.3);ctx.fillStyle=['#f3f0e8','#315f96','#dce5e8','#879eb0'][j];ctx.shadowColor='#0007';ctx.shadowBlur=5;ctx.beginPath();ctx.moveTo(-8,-12);ctx.lineTo(9,-10);ctx.lineTo(12,9);ctx.lineTo(2,14);ctx.lineTo(-10,8);ctx.closePath();ctx.fill();ctx.restore();}
+ // Pessoas a atravessar o corredor.
  passers.forEach((p,i)=>{p.x+=i===0?-1.35:1.1;if(p.x< -190)p.x=1380;if(p.x>1400)p.x=-180;person(p.x,p.y,p.s,p.c,p.h,p.n,false,frame*.06+i)});
- // guests
- guests.forEach((g,i)=>{if(!g.done){person(g.x,g.y,1.08,[ '#5c7c92','#8b9b75','#536e8b','#a36b53','#6f8290'][i],['#342b26','#5a4639','#292a2b','#42302a','#2e2827'][i],g.name,false,frame*.04+i)}});
- // camareiras de uniforme a conversar junto à rouparia
+ // Clientes e equipa: mantêm-se as personagens e o contexto, agora sem o cenário vetorial caótico.
+ guests.forEach((g,i)=>{if(!g.done){person(g.x,g.y,Math.min(.94,g.h*.48),['#5c7c92','#8b9b75','#536e8b','#a36b53','#6f8290'][i],['#342b26','#5a4639','#292a2b','#42302a','#2e2827'][i],g.name,false,frame*.04+i)}});
  drawHousekeepers(frame);
- // camareira de toalha corre desde o balneário feminino até sair do ecrã
- if(running){maidX-=6.5;if(maidX< -160)maidX= -160;}
+ if(running){maidX-=6.5;if(maidX< -160)maidX=-160;}
  if(maidX> -40)drawMaid(maidX,615,frame);
- if(frame>360&&frame<900&&guests[2].x> -100){ctx.fillStyle='#fff';ctx.font='bold 30px sans-serif';ctx.fillText('Z Z Z',guests[2].x+25,guests[2].y-130);if(frame===650)say('ZZZ... já volto...','Fred');}
- // Sr. Gordo: chega, encosta-se, adormece sentado, acorda a resmungar e volta a dormir.
+ if(frame>360&&frame<900&&guests[2].x> -100){ctx.fillStyle='#fff';ctx.font='bold 25px sans-serif';ctx.fillText('Z z z',guests[2].x+25,guests[2].y-115);if(frame===650)say('ZZZ... já volto...','Fred');}
+ // Sr. Gordo: chega, encosta-se, adormece de pé, senta-se e reclama.
  if(running&&!fatEntered){fatX=Math.min(730,fatX+1.6);if(fatX>=730){fatEntered=true;fatSleepTick=0;say('Bom dia... olhe, isto está difícil. Só preciso de me encostar um bocadinho.','Senhor Gordo');}}
  let fatPose='lean';
- if(fatEntered){fatSleepTick++;
-  if(fatSleepTick<180)fatPose='lean';
-  else if(fatSleepTick<360)fatPose='standSleep';
-  else if(fatSleepTick<600)fatPose='sleep';
-  else if(fatSleepTick<780)fatPose='complain';
-  else if(fatSleepTick<1100)fatPose='sleep';
-  else{fatSleepTick=0;fatPose='lean';}
+ if(fatEntered){fatSleepTick++;if(fatSleepTick<180)fatPose='lean';else if(fatSleepTick<360)fatPose='standSleep';else if(fatSleepTick<600)fatPose='sleep';else if(fatSleepTick<780)fatPose='complain';else if(fatSleepTick<1100)fatPose='sleep';else{fatSleepTick=0;fatPose='lean';}
   if(fatSleepTick===180)say('Só vou fechar os olhos um segundo... estou mesmo a cair para o lado.','Senhor Gordo');
   if(fatSleepTick===360)say('Ai, não... as pernas falharam. Vou sentar-me, que isto está difícil.','Senhor Gordo');
   if(fatSleepTick===600)say('Eh pá... está difícil, está difícil. Assim não dá. Vou mas é pôr baixa, que isto está a dar cabo de mim!','Senhor Gordo');
   if(fatSleepTick===780)say('Só mais cinco minutos... se me chamarem, digam que estou em reunião com a cadeira.','Senhor Gordo');
   drawFatMan(fatX,620,frame,fatPose);
  }
- // old lady fixed beside desk
- person(680,510,1.16,'#f5f4ed','#d8d8d4','Sra. Reformada',true,frame*.04);
- person(player.x,player.y,1.08,'#287d83','#382b25','ROUPARIA',false,frame*.06);
- // interaction marker
- if(near>=0){let g=guests[near];ctx.strokeStyle='#f6b44d';ctx.lineWidth=4;ctx.beginPath();ctx.arc(g.x,g.y-100,29,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#172b38';ctx.beginPath();ctx.arc(g.x,g.y-135,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.fillText('E',g.x,g.y-129)}
- // sunlight windows
- ctx.fillStyle='#d5eff6';ctx.fillRect(1090,25,135,75);ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.strokeRect(1090,25,135,75);ctx.beginPath();ctx.moveTo(1157,25);ctx.lineTo(1157,100);ctx.moveTo(1090,62);ctx.lineTo(1225,62);ctx.stroke();
- // Sequência de entrada: comissões, Milagres e, por fim, a diretora.
+ // A Sra. Reformada permanece junto ao atendimento.
+ person(680,600,.94,'#f5f4ed','#d8d8d4','Sra. Reformada',true,frame*.04);
+ person(player.x,player.y,.96,'#287d83','#382b25','ROUPARIA',false,frame*.06);
+ if(near>=0){let g=guests[near];ctx.strokeStyle='#f6b44d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(g.x,g.y-90,25,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#172b38';ctx.beginPath();ctx.arc(g.x,g.y-120,15,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText('E',g.x,g.y-115);}
  if(running){
-   if(!shortyEntered){shortyX=Math.min(210,shortyX+2.6);if(shortyX>=210){shortyEntered=true;if(!shortySpoken){shortySpoken=true;say('Então, e as comissões?','Homem das comissões');}}}
-   else {shortyX+=shortyDir*1.35;if(shortyX>510)shortyDir=-1;if(shortyX<180)shortyDir=1;}
-   if(shortyEntered&&!milagresEntered){milagresX-=2.4;if(milagresX<=925){milagresX=925;milagresEntered=true;milagresTalkTick=0;say('Bom dia... preciso de uma roupa para trabalhar na recepção! E, já agora, que cheiro horrível é este? Cheira a roupa podre!','Milagres');}}
-   else if(milagresEntered){milagresTalkTick++;if(milagresTalkTick%520===0)say('Eu estou aqui para trabalhar na recepção! Preciso de uma farda limpa! Este cheiro não se aguenta, valha-me Deus!','Milagres');}
-   if(milagresEntered&&!directorArrived){directorX+=2.1;if(directorX>=1080){directorX=1080;directorArrived=true;if(!directorSpoken){directorSpoken=true;say('Então, o que é que se passa aqui?! Que porcaria é esta?!','Diretora');}}}
+  if(!shortyEntered){shortyX=Math.min(210,shortyX+2.6);if(shortyX>=210){shortyEntered=true;if(!shortySpoken){shortySpoken=true;say('Então, e as comissões?','Homem das comissões');}}}
+  else{shortyX+=shortyDir*1.35;if(shortyX>510)shortyDir=-1;if(shortyX<180)shortyDir=1;}
+  if(shortyEntered&&!milagresEntered){milagresX-=2.4;if(milagresX<=925){milagresX=925;milagresEntered=true;milagresTalkTick=0;say('Bom dia... preciso de uma roupa para trabalhar na recepção! E, já agora, que cheiro horrível é este? Cheira a roupa podre!','Milagres');}}
+  else if(milagresEntered){milagresTalkTick++;if(milagresTalkTick%520===0)say('Eu estou aqui para trabalhar na recepção! Preciso de uma farda limpa! Este cheiro não se aguenta, valha-me Deus!','Milagres');}
+  if(milagresEntered&&!directorArrived){directorX+=2.1;if(directorX>=1080){directorX=1080;directorArrived=true;if(!directorSpoken){directorSpoken=true;say('Então, o que é que se passa aqui?! Que porcaria é esta?!','Diretora');}}}
  }
  if(shortyX>-100)drawShorty(shortyX,620,frame);
- // Visitante rapper pede uma farda em inglês; a Sra. Reformada responde sem cerimónias.
  if(running&&!rapperEntered){rapperX=Math.min(390,rapperX+2.3);if(rapperX>=390){rapperEntered=true;if(!rapperTalked){rapperTalked=true;say('Hello! I need a clean uniform, please. Do you have a shirt in my size?','Funcionário que fala inglês');setTimeout(()=>say('Aqui fala-se português! Se não sabe falar português, vá pró caralho!','Sra. Reformada'),2200);}}}
  if(rapperX>-160)drawRapper(rapperX,620,frame);
- // Funcionário angolano chega de fato azul, gravata vermelha e spray.
  if(running&&rapperEntered&&!angolanEntered){angolanX-=2.5;if(angolanX<=950){angolanX=950;angolanEntered=true;if(!angolanTalked){angolanTalked=true;say('GANDA DICA!','Sr. Angolano');}}}
  if(angolanX<1440)drawAngolan(angolanX,620,frame);
- if(running&&Math.sin(frame*.025)>.91){let g=guests[4];if(g&&!g.done){ctx.globalAlpha=.5;ctx.fillStyle='#b8b8b8';ctx.beginPath();ctx.arc(g.x+25, g.y-108,7,0,Math.PI*2);ctx.arc(g.x+34,g.y-124,9,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}}
  if(milagresX<1360)drawMilagres(milagresX,620,frame);
  if(directorX>-110)drawDirector(directorX,620,frame);
-}
-function update(){frame++;near=-1;let best=1e9;guests.forEach((g,i)=>{if(!g.arrived){let step=Math.sign(g.targetX-g.x)*1.7;g.x+=step;if(Math.abs(g.targetX-g.x)<3){g.x=g.targetX;g.arrived=true}}if(g.done)return;let d=Math.hypot(player.x-g.x,player.y-g.y);if(d<best){best=d;near=i}});if(best>105)near=-1;render();requestAnimationFrame(update)}
+}function update(){frame++;near=-1;let best=1e9;guests.forEach((g,i)=>{if(!g.arrived){let step=Math.sign(g.targetX-g.x)*1.7;g.x+=step;if(Math.abs(g.targetX-g.x)<3){g.x=g.targetX;g.arrived=true}}if(g.done)return;let d=Math.hypot(player.x-g.x,player.y-g.y);if(d<best){best=d;near=i}});if(best>105)near=-1;render();requestAnimationFrame(update)}
 function refresh(){}
 function deliver(type){let i=near;if(i<0){say('Chegue-se a um funcionário primeiro, homem! Não tenho olhos na nuca!');return}let g=guests[i];if(g.done){say('Este já foi atendido. Próximo, porra!');return}g.done=true;served++;rep=Math.max(0,rep-(type==='empty'?8:4));let line=type==='empty'?'Não há roupa? Mas que raio de lavandaria é esta?!':type==='shirt'?'Toma lá uma camisa. É pequena, mas hoje é o que há.':'Toma lá umas calças. São largas e estão rasgadas, não faças perguntas.';say(line,'Tu');setTimeout(()=>say(guestLines[i][type==='empty'?0:1],g.name),1200);setTimeout(()=>say(oldLines[(i+complaint++)%oldLines.length]),3000);refresh();if(served===5)setTimeout(()=>{say('Acabou o turno! E amanhã quero toda a gente aqui às seis! Ide mas é trabalhar, cambada!');$('objective').innerHTML='<strong>Turno concluído!</strong> Sobreviveste à rouparia. Reputação final: '+rep+'.';},3500)}
 function complain(){const lines=['A receção pediu uma camisa passada, não um mapa do tesouro!','O hóspede espera há 40 minutos. Já viu a máquina de secar fazer check-in mais depressa.','Mais uma reclamação: a toalha veio dobrada em forma de ponto de interrogação.','O telefone não para, a fila não anda e alguém meteu uma meia molhada no livro de ocorrências.','Se perguntarem pelo pequeno-almoço, digam que está dentro da máquina 3.','A receção quer quartos prontos, a lavandaria quer férias e eu quero um café intravenoso.'];say(lines[complaint++%lines.length],'Tu');rep=Math.max(0,rep-1);refresh()}
