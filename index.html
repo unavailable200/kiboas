@@ -12,6 +12,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:15p
 .topstats{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}.stat{background:#ffffff12;border:1px solid #ffffff20;border-radius:11px;padding:7px 12px;font-size:12px;color:#c5d5dc}.stat b{color:#fff;font-size:15px;margin-left:5px}
 main{padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:15px}.stage{min-width:0}.canvas-wrap{position:relative;border-radius:15px;overflow:hidden;background:#aeb9bd;border:1px solid #aeb8bb;box-shadow:0 8px 22px #17212b18}
 canvas{display:block;width:100vw;height:100vh;aspect-ratio:auto;cursor:crosshair}
+#gameControls{position:fixed;right:14px;bottom:14px;z-index:5;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;max-width:min(640px,94vw)}#gameControls button{border:1px solid #ffffff55;border-radius:10px;padding:10px 12px;background:#172b38ef;color:#fff;font-weight:800;font-size:11px;box-shadow:0 3px 12px #0004;cursor:pointer}#gameControls button:active{transform:translateY(2px);background:#b65e29}@media(max-width:600px){#gameControls{left:8px;right:8px;bottom:8px;justify-content:center}#gameControls button{flex:1 1 28%;padding:11px 6px;font-size:10px}}
 .hud{position:absolute;left:14px;top:13px;display:flex;gap:7px;pointer-events:none}.chip{padding:7px 10px;border-radius:9px;background:#132631d9;color:#fff;font-size:11px;letter-spacing:.04em;backdrop-filter:blur(8px)}.chip strong{color:#ffd27b}
 .bubble{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);max-width:85%;padding:11px 16px;border-radius:12px;background:#142833ed;color:#fff;text-align:center;font-size:13px;box-shadow:0 6px 20px #0003;pointer-events:none;transition:opacity .2s}.bubble b{color:#ffd27b}
 .below{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 3px 0;color:#62717b;font-size:11px;flex-wrap:wrap}.keys kbd{font:inherit;background:#e6ecef;border:1px solid #c8d1d6;border-bottom-width:2px;border-radius:5px;padding:2px 6px;color:#273d49}
@@ -26,9 +27,12 @@ canvas{display:block;width:100vw;height:100vh;aspect-ratio:auto;cursor:crosshair
 <div class="shell">
 <canvas id="game" width="1280" height="720" aria-label="Jogo Kiboas Lavandaria"></canvas>
 </div>
+<div id="gameControls" aria-label="Ações do jogo"><button data-action="talk">Falar / E</button><button data-action="complain">Reclamar / Espaço</button><button data-action="paper">Atirar papel / T</button><button data-action="cup">Atirar copo / G</button><button data-action="clean">Apanhar lixo / X</button></div>
 <script>
 (()=>{
 const c=document.getElementById('game'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
+const laundryPhoto=new Image();laundryPhoto.src='20261220_085423.jpg';
+let litter=[],passers=[{x:1370,y:585,s:1.08,c:'#527b87',h:'#382a22',n:'HÓSPEDE'},{x:-160,y:610,s:1.02,c:'#806b55',h:'#25201e',n:'FUNCIONÁRIO'}];
 let running=true,muted=false,rep=100,served=0,seconds=480,last=0,frame=0,active=0,near=-1,complaint=0, directorX=-110,directorArrived=false,directorSpoken=false,shortyX=-100,shortyEntered=false,shortySpoken=false,shortyDir=1,milagresX=1370,milagresEntered=false,milagresTalkTick=0,maidX=112,fatX=-100,fatEntered=false,fatSleepTick=0,fatSleeping=false,rapperX=-170,rapperEntered=false,rapperTalked=false,angolanX=1450,angolanEntered=false,angolanTalked=false;
 const player={x:610,y:520,dir:1};
 const guests=[
@@ -62,7 +66,10 @@ const guestLines=[
 function say(text,who='Sra. Reformada'){
  if(!muted&&'speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang=/Funcionário que fala inglês/i.test(who)&&/Hello|please|uniform/i.test(text)?'en-GB':'pt-PT';let voices=speechSynthesis.getVoices();let english=/Funcionário que fala inglês/i.test(who)&&/Hello|please|uniform/i.test(text);let pool=english?voices.filter(x=>/^en/i.test(x.lang)):voices.filter(x=>/pt-PT/i.test(x.lang));if(!pool.length)pool=english?voices.filter(x=>/^en/i.test(x.lang)):voices.filter(x=>/^pt/i.test(x.lang));let female=/marta|reformada|adelina|dona|diretora|camareira/i.test(who);let femaleNames=pool.filter(x=>/female|femin|woman|zira|catarina|joana|luciana|maria|helena|susan|sara|ana/i.test(x.name));let maleNames=pool.filter(x=>/male|mascul|man|david|daniel|jorge|ricardo|rui|jo[aã]o|pedro|tiago|miguel|duarte|antonio|ant[oó]nio|tom[aá]s|bruno|paulo/i.test(x.name)&&!femaleNames.includes(x));let voiceList=female?(femaleNames.length?femaleNames:pool):(maleNames.length?maleNames:pool.filter(x=>!femaleNames.includes(x)));let voiceIndex=({ 'Homem das comissões':0,'Milagres':1,'Rui':2,'Fred':3,'Rodrigo':4,'Francisco':5,'Tu':6 })[who]||0;let v=voiceList.length?voiceList[voiceIndex%voiceList.length]:null;if(v)u.voice=v;u.rate=who==='Milagres'?.94:who==='Homem das comissões'?1.08:who==='Sra. Reformada'?.78:1.0;u.pitch=who==='Sra. Reformada'?.52:female?1.12:who==='Milagres'?.68:who==='Homem das comissões'?.78:.72;speechSynthesis.speak(u)}
 }
-function drawFloor(){ctx.fillStyle='#aeb8bb';ctx.fillRect(0,0,1280,720);ctx.strokeStyle='#929fa3';ctx.lineWidth=2;for(let y=0;y<720;y+=72){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1280,y);ctx.stroke()}for(let x=0;x<1280;x+=100){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,720);ctx.stroke()}ctx.fillStyle='#cbd3d4';ctx.fillRect(0,0,1280,135);ctx.fillStyle='#e7ecec';ctx.fillRect(0,0,1280,13);for(let x=70;x<1250;x+=180){ctx.fillStyle='#fff5cf';ctx.beginPath();ctx.arc(x,44,20,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e4b85c';ctx.fillRect(x-13,41,26,6)}}
+function drawFloor(){
+ if(laundryPhoto.complete&&laundryPhoto.naturalWidth){const iw=laundryPhoto.naturalWidth,ih=laundryPhoto.naturalHeight,scale=Math.max(1280/iw,720/ih),w=iw*scale,h=ih*scale;ctx.drawImage(laundryPhoto,(1280-w)/2,(720-h)/2,w,h);ctx.fillStyle='rgba(16,30,36,.24)';ctx.fillRect(0,0,1280,720);}
+ else{ctx.fillStyle='#aeb8bb';ctx.fillRect(0,0,1280,720);ctx.strokeStyle='#929fa3';ctx.lineWidth=2;for(let y=0;y<720;y+=72){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1280,y);ctx.stroke()}for(let x=0;x<1280;x+=100){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,720);ctx.stroke()}}
+}
 function door(x,label){ctx.fillStyle='#69432f';ctx.fillRect(x,75,155,250);ctx.fillStyle='#8c5a3b';ctx.fillRect(x+10,85,135,230);ctx.strokeStyle='#3d2c25';ctx.lineWidth=5;ctx.strokeRect(x,75,155,250);ctx.fillStyle='#d5b17d';ctx.fillRect(x+120,195,9,9);ctx.fillStyle='#f0e2c8';ctx.fillRect(x+25,115,105,42);ctx.fillStyle='#3e332a';ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.fillText(label,x+77,142)}
 function locker(x,name){
  // cacifo cinzento individual, encostado aos restantes
@@ -129,6 +136,9 @@ function drawOpenRoom(x,label){
  ctx.strokeStyle='#3d2c25';ctx.lineWidth=5;ctx.strokeRect(x,75,155,250);
 }
 function drawLaundryRoom(x){
+ // Porta escancarada: roupa cai para o corredor e o pessoal continua a passar.
+ const sway=Math.sin(frame*.09)*5;ctx.fillStyle='rgba(30,40,44,.48)';ctx.fillRect(x,75,175,250);ctx.fillStyle='#dce7e5';ctx.fillRect(x+10,86,155,226);ctx.fillStyle='#76533e';ctx.save();ctx.translate(x+12,0);ctx.rotate(-.16);ctx.fillRect(-18,83,27,235);ctx.restore();ctx.save();ctx.translate(x+163,0);ctx.rotate(.16);ctx.fillRect(-8,83,27,235);ctx.restore();for(let j=0;j<7;j++){const px=x+48+(j*23)%105+Math.sin(frame*.07+j)*7,py=265+((frame*1.7+j*47)%110);ctx.save();ctx.translate(px,py);ctx.rotate(Math.sin(frame*.035+j)*.35);ctx.fillStyle=['#f5f2e9','#315f96','#d9e3e5','#8cabc0'][j%4];ctx.beginPath();ctx.moveTo(-12,-16);ctx.lineTo(12,-16);ctx.lineTo(17,12);ctx.lineTo(5,18);ctx.lineTo(-4,10);ctx.lineTo(-15,14);ctx.closePath();ctx.fill();ctx.restore();}
+ // rouparia aberta, fluorescente e mesa de engomar ao fundo
  // rouparia aberta, fluorescente e mesa de engomar ao fundo
  ctx.fillStyle='#26363d';ctx.fillRect(x,75,175,250);ctx.fillStyle='#d7e7e7';ctx.fillRect(x+12,87,151,226);
  ctx.fillStyle='#f8ffff';ctx.fillRect(x+34,99,108,8);ctx.shadowColor='#d9ffff';ctx.shadowBlur=22;ctx.fillRect(x+34,99,108,8);ctx.shadowBlur=0;
@@ -211,6 +221,7 @@ function drawFatMan(x,y,t,sleeping){
  ctx.restore();
 }
 function render(){ctx.clearRect(0,0,1280,720);drawFloor();
+ litter.forEach(item=>{ctx.save();ctx.translate(item.x,item.y);ctx.rotate(item.r);ctx.fillStyle='rgba(0,0,0,.24)';ctx.beginPath();ctx.ellipse(2,8,12,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=item.kind==='copo'?'#dce8e7':item.kind==='papel'?'#f4eee0':'#b8a47a';ctx.beginPath();if(item.kind==='copo'){ctx.moveTo(-7,-12);ctx.lineTo(7,-12);ctx.lineTo(5,7);ctx.lineTo(-5,7)}else{ctx.moveTo(-10,-7);ctx.lineTo(8,-10);ctx.lineTo(11,7);ctx.lineTo(-8,9)}ctx.closePath();ctx.fill();ctx.strokeStyle='#657078';ctx.stroke();ctx.restore()});
  // chão imundo: montes de roupa suja espalhados pela rouparia
  for(let i=0;i<240;i++){let x=(i*173+57)%1240,y=350+(i*97)%340;ctx.save();ctx.translate(x,y);ctx.rotate((i%7-3)*.16);ctx.fillStyle=['#244e83','#e8edf2','#315f96','#f7f8f6','#193d70'][i%5];ctx.beginPath();if(i%2===0){ctx.moveTo(-17,-17);ctx.lineTo(17,-17);ctx.lineTo(21,12);ctx.lineTo(10,17);ctx.lineTo(5,9);ctx.lineTo(-5,17);ctx.lineTo(-19,11);ctx.closePath()}else{ctx.moveTo(-18,-16);ctx.lineTo(18,-16);ctx.lineTo(14,0);ctx.lineTo(12,22);ctx.lineTo(3,22);ctx.lineTo(0,2);ctx.lineTo(-4,22);ctx.lineTo(-14,22);ctx.lineTo(-13,0);ctx.closePath()}ctx.fill();ctx.strokeStyle='#514c47';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#d7d0c4';ctx.fillRect(-6,-14,12,4);ctx.restore();}
  // ratos a atravessar o chão
@@ -231,6 +242,8 @@ function render(){ctx.clearRect(0,0,1280,720);drawFloor();
  ctx.fillStyle='#73503a';ctx.fillRect(490,570,300,65);ctx.fillStyle='#9c7452';ctx.fillRect(500,560,280,18);ctx.fillStyle='#dfd5c6';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('BALCÃO DE ENTREGA',640,608);
  // laundry basket and missing clothes
  ctx.fillStyle='#435d68';ctx.fillRect(830,565,95,80);ctx.fillStyle='#b8c5c8';ctx.fillRect(838,572,79,12);ctx.strokeStyle='#d3dcde';ctx.lineWidth=3;for(let x=850;x<910;x+=16){ctx.beginPath();ctx.moveTo(x,585);ctx.lineTo(x,635);ctx.stroke()}ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText('SEM STOCK',877,660);
+ // pessoas a atravessar o corredor da lavandaria.
+ passers.forEach((p,i)=>{p.x+=i===0?-1.35:1.1;if(p.x< -190)p.x=1380;if(p.x>1400)p.x=-180;person(p.x,p.y,p.s,p.c,p.h,p.n,false,frame*.06+i)});
  // guests
  guests.forEach((g,i)=>{if(!g.done){person(g.x,g.y,1.35,[ '#5c7c92','#8b9b75','#536e8b','#a36b53','#6f8290'][i],['#342b26','#5a4639','#292a2b','#42302a','#2e2827'][i],g.name,false,frame*.04+i)}});
  // camareiras de uniforme a conversar junto à rouparia
@@ -271,12 +284,15 @@ function render(){ctx.clearRect(0,0,1280,720);drawFloor();
 function update(){frame++;near=-1;let best=1e9;guests.forEach((g,i)=>{if(!g.arrived){let step=Math.sign(g.targetX-g.x)*1.7;g.x+=step;if(Math.abs(g.targetX-g.x)<3){g.x=g.targetX;g.arrived=true}}if(g.done)return;let d=Math.hypot(player.x-g.x,player.y-g.y);if(d<best){best=d;near=i}});if(best>105)near=-1;render();requestAnimationFrame(update)}
 function refresh(){}
 function deliver(type){let i=near;if(i<0){say('Chegue-se a um funcionário primeiro, homem! Não tenho olhos na nuca!');return}let g=guests[i];if(g.done){say('Este já foi atendido. Próximo, porra!');return}g.done=true;served++;rep=Math.max(0,rep-(type==='empty'?8:4));let line=type==='empty'?'Não há roupa? Mas que raio de lavandaria é esta?!':type==='shirt'?'Toma lá uma camisa. É pequena, mas hoje é o que há.':'Toma lá umas calças. São largas e estão rasgadas, não faças perguntas.';say(line,'Tu');setTimeout(()=>say(guestLines[i][type==='empty'?0:1],g.name),1200);setTimeout(()=>say(oldLines[(i+complaint++)%oldLines.length]),3000);refresh();if(served===5)setTimeout(()=>{say('Acabou o turno! E amanhã quero toda a gente aqui às seis! Ide mas é trabalhar, cambada!');$('objective').innerHTML='<strong>Turno concluído!</strong> Sobreviveste à rouparia. Reputação final: '+rep+'.';},3500)}
-function complain(){say(oldLines[complaint++%oldLines.length]);rep=Math.max(0,rep-1);refresh()}
+function complain(){const lines=['A receção pediu uma camisa passada, não um mapa do tesouro!','O hóspede espera há 40 minutos. Já viu a máquina de secar fazer check-in mais depressa.','Mais uma reclamação: a toalha veio dobrada em forma de ponto de interrogação.','O telefone não para, a fila não anda e alguém meteu uma meia molhada no livro de ocorrências.','Se perguntarem pelo pequeno-almoço, digam que está dentro da máquina 3.','A receção quer quartos prontos, a lavandaria quer férias e eu quero um café intravenoso.'];say(lines[complaint++%lines.length],\'Tu\');rep=Math.max(0,rep-1);refresh()}
+function throwTrash(kind='papel'){litter.push({x:Math.max(25,Math.min(1255,player.x+Math.random()*34-17)),y:Math.max(350,Math.min(700,player.y+22)),kind,r:Math.random()*.8-.4});say(kind==='copo'?'Mais um copo no chão. A receção agora também é equipa de limpeza.':'Papel para o chão! A sustentabilidade pediu transferência para outro hotel.','Tu');rep=Math.max(0,rep-2);refresh()}
+function cleanTrash(){if(!litter.length){say('O chão está limpo. Aproveita este momento histórico.','Tu');return}let nearest=0,best=Infinity;litter.forEach((v,i)=>{const d=Math.hypot(player.x-v.x,player.y-v.y);if(d<best){best=d;nearest=i}});if(best>150){say('Chega-te ao lixo primeiro. Não temos braços telescópicos.','Tu');return}litter.splice(nearest,1);say('Apanhaste o lixo. A receção registou este milagre no livro de ocorrências.','Tu');rep=Math.min(100,rep+1);refresh()}
 function interact(){if(near>=0){let g=guests[near];say(guestLines[near][0],g.name)}else say('Não está ninguém perto. Vá lá, mexa essas pernas!')}
 function move(dx,dy){if(!running)return;player.x=Math.max(35,Math.min(1240,player.x+dx));player.y=Math.max(220,Math.min(690,player.y+dy));player.dir=dx||player.dir}
-const keys={};window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='e')interact();if(k===' ')complain()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const keys={};window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;if(k==='e')interact();if(k===' ')complain();if(k==='t')throwTrash('papel');if(k==='g')throwTrash('copo');if(k==='x')cleanTrash()});window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 function loop(){if(running){let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(dx||dy){let n=Math.hypot(dx,dy);move(dx/n*3.1,dy/n*3.1)}}requestAnimationFrame(loop)}
 c.addEventListener('click',e=>{let r=c.getBoundingClientRect(),x=(e.clientX-r.left)*1280/r.width,y=(e.clientY-r.top)*720/r.height;player.x=x;player.y=y});
+$('gameControls').addEventListener('click',e=>{const action=e.target.dataset.action;if(!action)return;if(action==='talk')interact();if(action==='complain')complain();if(action==='paper')throwTrash('papel');if(action==='cup')throwTrash('copo');if(action==='clean')cleanTrash()});
 refresh();update();loop();
 
 if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=()=>{};
