@@ -27,6 +27,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10191d}
 <div id="hud"><div><strong>KIBOAS · TURNO</strong> <span id="gameStatus">Atende os funcionários e sobrevive ao turno.</span></div><div style="display:flex;justify-content:space-between;margin-top:7px"><span>Reputação</span><strong id="repValue">100%</strong><span id="servedValue">0/5 atendidos</span></div><div id="repTrack"><div id="repBar"></div></div></div>
 <div id="gameControls" aria-label="Ações do jogo"><button id="nearbyTalk" data-action="talk" style="display:none">Falar / E</button><button data-action="complain">Reclamar / Espaço</button><button data-action="paper">Atirar papel / T</button><button data-action="cup">Atirar copo / G</button><button data-action="clean">Apanhar lixo / X</button><button id="audio" data-action="audio">Voz: ligada</button></div>
 <script src="js/character-branding.js"></script>
+<script src="js/facial-expressions.js"></script>
 <script>
 (()=>{
 const c=document.getElementById('game'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
@@ -115,6 +116,7 @@ function locker(x,name){
  // eyes and mouth
  const speaking=speechState.who===name&&speechState.until>performance.now();ctx.fillStyle='rgba(116,65,47,.16)';ctx.beginPath();ctx.ellipse(-12,-88,5,3,0,0,Math.PI*2);ctx.ellipse(12,-88,5,3,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4e5d7';ctx.beginPath();ctx.ellipse(-7,-98,4.6,speaking?4.2:3.6,0,0,Math.PI*2);ctx.ellipse(7,-98,4.6,speaking?4.2:3.6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#8b5a43';ctx.beginPath();ctx.arc(-7,-98,2.1,0,Math.PI*2);ctx.arc(7,-98,2.1,0,Math.PI*2);ctx.fill();ctx.fillStyle='#201b19';ctx.beginPath();ctx.arc(-7,-98,1.15,0,Math.PI*2);ctx.arc(7,-98,1.15,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(45,28,22,.78)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-13,-104);ctx.quadraticCurveTo(-8,-108,-2,-104);ctx.moveTo(2,-104);ctx.quadraticCurveTo(8,-108,13,-104);ctx.stroke();ctx.strokeStyle='rgba(119,74,55,.8)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-96);ctx.lineTo(-2,-88);ctx.lineTo(2,-86);ctx.stroke();ctx.strokeStyle='#713d37';ctx.lineWidth=2.2;ctx.beginPath();if(speaking){ctx.ellipse(0,-86,3.5,5,0,0,Math.PI*2)}else{ctx.arc(0,-86,old?7:5,0,Math.PI)}ctx.stroke();if(old){ctx.strokeStyle='rgba(116,91,78,.75)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-13,-91);ctx.lineTo(-18,-89);ctx.moveTo(13,-91);ctx.lineTo(18,-89);ctx.moveTo(-9,-81);ctx.quadraticCurveTo(0,-78,9,-81);ctx.stroke();ctx.strokeStyle='#77736d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-7,-98,7,0,Math.PI*2);ctx.arc(7,-98,7,0,Math.PI*2);ctx.moveTo(0,-98);ctx.lineTo(0,-98);ctx.stroke();}
  if(old){ctx.strokeStyle='#4a2525';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-13,-107);ctx.lineTo(-4,-109);ctx.moveTo(4,-109);ctx.lineTo(13,-107);ctx.stroke()}
+ if(old&&window.KiboasFacialExpressions)window.KiboasFacialExpressions.retiredWoman(ctx,frame,speaking);
  if(old&&window.KiboasCharacterBranding)window.KiboasCharacterBranding.retiredWoman(ctx);ctx.fillStyle='#172630';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText(name,0,17);ctx.restore()}
 function drawShorty(x,y,t){ctx.save();ctx.translate(x,y);ctx.scale(.70,.70);let step=Math.sin(t*.2)*4;ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,0,31,8,0,0,Math.PI*2);ctx.fill();
  // pernas curtas e sapatos
@@ -246,6 +248,7 @@ function drawFatMan(x,y,t,pose='lean'){
  if(sleeping){ctx.strokeStyle='#26323a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-13,headY+1);ctx.lineTo(-4,headY+1);ctx.moveTo(4,headY+1);ctx.lineTo(13,headY+1);ctx.stroke();}
  else{ctx.fillStyle='#26323a';ctx.beginPath();ctx.arc(-8,headY+1,2,0,Math.PI*2);ctx.arc(8,headY+1,2,0,Math.PI*2);ctx.fill();}
  ctx.strokeStyle='#713d37';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,headY+13,7,0,Math.PI);ctx.stroke();
+ if(window.KiboasFacialExpressions)window.KiboasFacialExpressions.fatMan(ctx,headY,pose,t);
  if(window.KiboasCharacterBranding)window.KiboasCharacterBranding.fatMan(ctx);ctx.fillStyle='#172630';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('SR. GORDO',0,16);
  if(sleeping){let p=1+Math.sin(t*.12)*.18;ctx.save();ctx.translate(38,headY-18);ctx.rotate(-.16);ctx.scale(p,p);ctx.fillStyle='#fff';ctx.font='bold 48px sans-serif';ctx.fillText('Z',0,0);ctx.font='bold 34px sans-serif';ctx.fillText('z',36,-32);ctx.font='bold 24px sans-serif';ctx.fillText('z',62,-56);ctx.restore();ctx.fillStyle='#dce8ed';ctx.font='bold 12px sans-serif';ctx.fillText('RONC...',48,headY+36);}
  ctx.restore();
