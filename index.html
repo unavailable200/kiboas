@@ -271,7 +271,9 @@ function render(){
  drawFloor();
  // Vinheta suave para dar profundidade sem esconder a lavandaria real.
  const shade=ctx.createLinearGradient(0,0,0,720);shade.addColorStop(0,'rgba(9,20,25,.08)');shade.addColorStop(.58,'rgba(9,20,25,0)');shade.addColorStop(1,'rgba(7,15,19,.34)');ctx.fillStyle=shade;ctx.fillRect(0,0,1280,720);
- // Carrinha de entregas entra e estaciona no corredor da lavandaria.\n if(!vanParked){vanX=Math.min(105,vanX+1.25);if(vanX>=105)vanParked=true;}drawVan(vanX,490);\n // Sombra de contacto e pequenos objetos de lixo que o jogador pode apanhar.
+ // Carrinha de entregas entra e estaciona no corredor da lavandaria.
+ if(!vanParked){vanX=Math.min(105,vanX+1.25);if(vanX>=105)vanParked=true;}drawVan(vanX,490);
+ // Sombra de contacto e pequenos objetos de lixo que o jogador pode apanhar.
  litter.forEach(item=>{ctx.save();ctx.translate(item.x,item.y);ctx.rotate(item.r);ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(2,8,12,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=item.kind==='copo'?'#dce8e7':item.kind==='papel'?'#f4eee0':'#b8a47a';ctx.beginPath();if(item.kind==='copo'){ctx.moveTo(-7,-12);ctx.lineTo(7,-12);ctx.lineTo(5,7);ctx.lineTo(-5,7)}else{ctx.moveTo(-10,-7);ctx.lineTo(8,-10);ctx.lineTo(11,7);ctx.lineTo(-8,9)}ctx.closePath();ctx.fill();ctx.strokeStyle='#657078';ctx.stroke();ctx.restore()});
  // Roupa a cair discretamente da zona da rouparia, sem desenhar uma segunda lavandaria artificial.
  
@@ -281,7 +283,9 @@ function render(){
  // Sem funcionária em corrida nesta zona: mantém a fila e o corredor desimpedidos.
  
  // A Sra. Reformada permanece junto ao atendimento.
- if(Math.floor(frame/900)%2===0)person(760,515,1.48,'#f5f4ed','#d8d8d4','Sra. Reformada',true,frame*.04);\n // A nova senhora de cabelo branco atravessa a lavandaria em passo lento e natural.\n drawSmokingLady(870+Math.sin(frame*.006)*115,515,frame);
+ if(Math.floor(frame/900)%2===0)person(760,515,1.48,'#f5f4ed','#d8d8d4','Sra. Reformada',true,frame*.04);
+ // A nova senhora de cabelo branco atravessa a lavandaria em passo lento e natural.
+ drawSmokingLady(870+Math.sin(frame*.006)*115,515,frame);
  person(player.x,player.y,1.22,'#287d83','#382b25','ROUPARIA',false,frame*.06);
  if(near>=0){let g=guests[near];ctx.strokeStyle='#f6b44d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(g.x,g.y-90,25,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#172b38';ctx.beginPath();ctx.arc(g.x,g.y-120,15,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText('E',g.x,g.y-115);}else if(nearNpc){const pos={'Sra. Reformada':[760,500],'Senhora Fumadora':[870+Math.sin(frame*.006)*115,500],'Senhor Gordo':[fatX,510],'Homem das comissões':[210,430],'Funcionário que fala inglês':[390,430],'Milagres':[900,430],'Sr. Angolano':[1080,430],'Diretora':[1220,430]}[nearNpc];if(pos){ctx.fillStyle='#172b38';ctx.beginPath();ctx.arc(pos[0],pos[1]-120,15,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillText('E',pos[0],pos[1]-115);}}
  if(running){
