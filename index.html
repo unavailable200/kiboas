@@ -64,7 +64,20 @@ const guestLines=[
 ['Francisco, cozinha. Uma camisa limpa, se faz favor.','Isto encolheu três tamanhos! E ainda cheira a detergente barato.','A cozinha vai adorar este visual...']
 ];
 function say(text,who='Sra. Reformada'){
- if(!muted&&'speechSynthesis'in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang=/Funcionário que fala inglês/i.test(who)&&/Hello|please|uniform/i.test(text)?'en-GB':'pt-PT';let voices=speechSynthesis.getVoices();let english=/Funcionário que fala inglês/i.test(who)&&/Hello|please|uniform/i.test(text);let pool=english?voices.filter(x=>/^en/i.test(x.lang)):voices.filter(x=>/pt-PT/i.test(x.lang));if(!pool.length)pool=english?voices.filter(x=>/^en/i.test(x.lang)):voices.filter(x=>/^pt/i.test(x.lang));let female=/marta|reformada|adelina|dona|diretora|camareira/i.test(who);let femaleNames=pool.filter(x=>/female|femin|woman|zira|catarina|joana|luciana|maria|helena|susan|sara|ana/i.test(x.name));let maleNames=pool.filter(x=>/male|mascul|man|david|daniel|jorge|ricardo|rui|jo[aã]o|pedro|tiago|miguel|duarte|antonio|ant[oó]nio|tom[aá]s|bruno|paulo/i.test(x.name)&&!femaleNames.includes(x));let voiceList=female?(femaleNames.length?femaleNames:pool):(maleNames.length?maleNames:pool.filter(x=>!femaleNames.includes(x)));let voiceIndex=({ 'Homem das comissões':0,'Milagres':1,'Rui':2,'Fred':3,'Rodrigo':4,'Francisco':5,'Tu':6 })[who]||0;let v=voiceList.length?voiceList[voiceIndex%voiceList.length]:null;if(v)u.voice=v;u.rate=who==='Milagres'?.94:who==='Homem das comissões'?1.08:who==='Sra. Reformada'?.78:1.0;u.pitch=who==='Sra. Reformada'?.52:female?1.12:who==='Milagres'?.68:who==='Homem das comissões'?.78:.72;speechSynthesis.speak(u)}
+ if(!muted&&'speechSynthesis'in window){
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=(/Funcionário que fala inglês/i.test(who)&&/Hello|please|uniform/i.test(text))?'en-GB':'pt-PT';
+  const voices=speechSynthesis.getVoices();const english=u.lang==='en-GB';
+  let pool=voices.filter(v=>english?/^en/i.test(v.lang):/^pt-PT$/i.test(v.lang));
+  if(!pool.length)pool=voices.filter(v=>english?/^en/i.test(v.lang):/^pt/i.test(v.lang));
+  const isOldLady=/Sra\. Reformada/i.test(who),isFatMan=/Senhor Gordo/i.test(who),female=/marta|reformada|adelina|dona|diretora|camareira/i.test(who);
+  const femaleNames=pool.filter(v=>/female|femin|woman|zira|catarina|joana|luciana|maria|helena|susan|sara|ana/i.test(v.name));
+  const maleNames=pool.filter(v=>/male|mascul|man|david|daniel|jorge|ricardo|rui|jo[aã]o|pedro|tiago|miguel|duarte|antonio|ant[oó]nio|tom[aá]s|bruno|paulo/i.test(v.name)&&!femaleNames.includes(v));
+  const chosen=isOldLady?(femaleNames.length?femaleNames:pool):isFatMan?(maleNames.length?maleNames:pool.filter(v=>!femaleNames.includes(v))):female?(femaleNames.length?femaleNames:pool):(maleNames.length?maleNames:pool);
+  if(chosen.length)u.voice=chosen[0];
+  u.rate=isOldLady ? .76 : isFatMan ? .82 : who==='Milagres' ? .94 : who==='Homem das comissões' ? 1.08 : 1;
+  u.pitch=isOldLady ? .72 : isFatMan ? .58 : female ? 1.08 : who==='Milagres' ? .68 : who==='Homem das comissões' ? .78 : .86;
+  speechSynthesis.speak(u);
+ }
 }
 function drawFloor(){
  if(laundryPhoto.complete&&laundryPhoto.naturalWidth){const iw=laundryPhoto.naturalWidth,ih=laundryPhoto.naturalHeight,scale=Math.max(1280/iw,720/ih),w=iw*scale,h=ih*scale;ctx.drawImage(laundryPhoto,(1280-w)/2,(720-h)/2,w,h);ctx.fillStyle='rgba(16,30,36,.24)';ctx.fillRect(0,0,1280,720);}
@@ -207,17 +220,29 @@ function drawAngolan(x,y,t){
  ctx.save();ctx.translate(31,-55);ctx.rotate(-.25);ctx.fillStyle='#e9e9e9';ctx.fillRect(-7,-24,14,34);ctx.fillStyle='#202020';ctx.font='bold 5px sans-serif';ctx.textAlign='center';ctx.fillText('PERFUME',0,-8);ctx.fillStyle='#c92635';ctx.fillRect(-7,-24,14,7);ctx.fillStyle='#333';ctx.fillRect(-3,-29,6,5);ctx.restore();
  for(let i=0;i<9;i++){let p=(t*.04+i*.12)%1;ctx.globalAlpha=1-p;ctx.fillStyle='#e7f8ec';ctx.beginPath();ctx.arc(43+p*54,-67-p*21+Math.sin(t*.04+i)*5,4+p*7,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.restore();
 }
-function drawFatMan(x,y,t,sleeping){
- ctx.save();ctx.translate(x,y);ctx.scale(1.08,1.08);ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,0,43,9,0,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='#283c51';ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(-13,-34);ctx.lineTo(-16,-3);ctx.moveTo(13,-34);ctx.lineTo(17,-3);ctx.stroke();ctx.fillStyle='#202a34';ctx.fillRect(-28,-5,23,7);ctx.fillRect(9,-5,23,7);
- ctx.fillStyle='#92999c';ctx.beginPath();ctx.roundRect(-37,-94,74,63,18);ctx.fill();
- ctx.fillStyle='#e5b58d';ctx.beginPath();ctx.arc(0,-111,24,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#5a4638';ctx.beginPath();ctx.arc(0,-119,24,Math.PI,Math.PI*2);ctx.fill();
- ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-8,-112,5,4,0,0,Math.PI*2);ctx.ellipse(8,-112,5,4,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#26323a';ctx.beginPath();ctx.arc(-8,-112,2,0,Math.PI*2);ctx.arc(8,-112,2,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='#713d37';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,-99,7,0,Math.PI);ctx.stroke();
+function drawFatMan(x,y,t,pose='lean'){
+ ctx.save();ctx.translate(x,y);ctx.scale(1.08,1.08);
+ const seated=pose==='sleep'||pose==='complain';
+ if(seated){ctx.fillStyle='#344b57';ctx.fillRect(-47,-73,8,72);ctx.fillRect(-42,-17,84,8);ctx.fillRect(-37,-12,7,17);ctx.fillRect(31,-12,7,17);ctx.fillStyle='#536d79';ctx.fillRect(-43,-69,5,49);}
+ ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,0,45,9,0,0,Math.PI*2);ctx.fill();
+ if(seated){ctx.strokeStyle='#283c51';ctx.lineWidth=13;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-14,-29);ctx.lineTo(-29,-5);ctx.moveTo(14,-29);ctx.lineTo(30,-5);ctx.stroke();ctx.fillStyle='#202a34';ctx.fillRect(-38,-6,23,7);ctx.fillRect(22,-6,23,7);}
+ else{ctx.strokeStyle='#283c51';ctx.lineWidth=13;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-13,-34);ctx.lineTo(-16,-3);ctx.moveTo(13,-34);ctx.lineTo(17,-3);ctx.stroke();ctx.fillStyle='#202a34';ctx.fillRect(-28,-5,23,7);ctx.fillRect(9,-5,23,7);}
+ const torsoY=seated ? -83 : -94,headY=seated ? -112 : -111;
+ ctx.fillStyle='#92999c';ctx.beginPath();ctx.roundRect(-38,torsoY,76,63,19);ctx.fill();
+ ctx.strokeStyle='#68757a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-22,torsoY+22);ctx.quadraticCurveTo(0,torsoY+34,22,torsoY+22);ctx.stroke();
+ ctx.strokeStyle='#e5b58d';ctx.lineWidth=11;ctx.lineCap='round';ctx.beginPath();
+ if(seated){ctx.moveTo(-30,torsoY+13);ctx.lineTo(-43,-24);ctx.moveTo(30,torsoY+13);ctx.lineTo(43,-24);}
+ else{ctx.moveTo(-30,torsoY+12);ctx.lineTo(-43,-34);ctx.moveTo(30,torsoY+12);ctx.lineTo(43,-34);}
+ ctx.stroke();
+ ctx.fillStyle='#e5b58d';ctx.beginPath();ctx.arc(0,headY,24,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#5a4638';ctx.beginPath();ctx.arc(0,headY-8,24,Math.PI,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#9a6d58';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-15,headY+3);ctx.lineTo(-5,headY+5);ctx.moveTo(5,headY+5);ctx.lineTo(15,headY+3);ctx.stroke();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-8,headY+1,5,3,0,0,Math.PI*2);ctx.ellipse(8,headY+1,5,3,0,0,Math.PI*2);ctx.fill();
+ if(pose==='sleep'){ctx.strokeStyle='#26323a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-13,headY+1);ctx.lineTo(-4,headY+1);ctx.moveTo(4,headY+1);ctx.lineTo(13,headY+1);ctx.stroke();}
+ else{ctx.fillStyle='#26323a';ctx.beginPath();ctx.arc(-8,headY+1,2,0,Math.PI*2);ctx.arc(8,headY+1,2,0,Math.PI*2);ctx.fill();}
+ ctx.strokeStyle='#713d37';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,headY+13,7,0,Math.PI);ctx.stroke();
  ctx.fillStyle='#172630';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('SR. GORDO',0,16);
- if(sleeping){let p=1+Math.sin(t*.12)*.18;ctx.save();ctx.translate(38,-128);ctx.scale(p,p);ctx.fillStyle='#fff';ctx.font='bold 48px sans-serif';ctx.fillText('Z',0,0);ctx.font='bold 34px sans-serif';ctx.fillText('z',36,-32);ctx.font='bold 24px sans-serif';ctx.fillText('z',62,-56);ctx.restore();}
+ if(pose==='sleep'){let p=1+Math.sin(t*.12)*.18;ctx.save();ctx.translate(38,headY-18);ctx.rotate(-.16);ctx.scale(p,p);ctx.fillStyle='#fff';ctx.font='bold 48px sans-serif';ctx.fillText('Z',0,0);ctx.font='bold 34px sans-serif';ctx.fillText('z',36,-32);ctx.font='bold 24px sans-serif';ctx.fillText('z',62,-56);ctx.restore();ctx.fillStyle='#dce8ed';ctx.font='bold 12px sans-serif';ctx.fillText('RONC...',48,headY+36);}
  ctx.restore();
 }
 function render(){ctx.clearRect(0,0,1280,720);drawFloor();
@@ -252,9 +277,20 @@ function render(){ctx.clearRect(0,0,1280,720);drawFloor();
  if(running){maidX-=6.5;if(maidX< -160)maidX= -160;}
  if(maidX> -40)drawMaid(maidX,615,frame);
  if(frame>360&&frame<900&&guests[2].x> -100){ctx.fillStyle='#fff';ctx.font='bold 30px sans-serif';ctx.fillText('Z Z Z',guests[2].x+25,guests[2].y-130);if(frame===650)say('ZZZ... já volto...','Fred');}
- // senhor corpulento chega, pede roupa e adormece à espera
- if(running&&!fatEntered){fatX=Math.min(730,fatX+1.6);if(fatX>=730){fatEntered=true;say('Boa manhã... precisava de uma roupa, se faz favor. Estou só um bocadinho cansado...','Senhor Gordo');}}
- if(fatEntered){fatSleepTick++;if(fatSleepTick>300)fatSleeping=true;drawFatMan(fatX,620,frame,fatSleeping);}
+ // Sr. Gordo: chega, encosta-se, adormece sentado, acorda a resmungar e volta a dormir.
+ if(running&&!fatEntered){fatX=Math.min(730,fatX+1.6);if(fatX>=730){fatEntered=true;fatSleepTick=0;say('Bom dia... olhe, isto está difícil. Só preciso de me encostar um bocadinho.','Senhor Gordo');}}
+ let fatPose='lean';
+ if(fatEntered){fatSleepTick++;
+  if(fatSleepTick<180)fatPose='lean';
+  else if(fatSleepTick<510)fatPose='sleep';
+  else if(fatSleepTick<690)fatPose='complain';
+  else if(fatSleepTick<1010)fatPose='sleep';
+  else{fatSleepTick=0;fatPose='lean';}
+  if(fatSleepTick===180)say('Ai... um instantinho sentado. As pernas já não aguentam isto.','Senhor Gordo');
+  if(fatSleepTick===510)say('Eh pá... está difícil, está difícil. Assim não dá. Vou mas é pôr baixa, que isto está a dar cabo de mim!','Senhor Gordo');
+  if(fatSleepTick===690)say('Só mais cinco minutos... se me chamarem, digam que estou em reunião com a cadeira.','Senhor Gordo');
+  drawFatMan(fatX,620,frame,fatPose);
+ }
  // old lady fixed beside desk
  person(680,510,1.16,'#f5f4ed','#d8d8d4','Sra. Reformada',true,frame*.04);
  person(player.x,player.y,1.08,'#287d83','#382b25','ROUPARIA',false,frame*.06);
