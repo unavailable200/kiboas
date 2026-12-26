@@ -24,7 +24,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10191d}
 <canvas id="game" width="1280" height="720" aria-label="Jogo Kiboas Lavandaria"></canvas>
 </div>
 <div id="hud"><div><strong>KIBOAS · TURNO</strong> <span id="gameStatus">Atende os funcionários e sobrevive ao turno.</span></div><div style="display:flex;justify-content:space-between;margin-top:7px"><span>Reputação</span><strong id="repValue">100%</strong><span id="servedValue">0/5 atendidos</span></div><div id="repTrack"><div id="repBar"></div></div></div>
-<div id="gameControls" aria-label="Ações do jogo"><button id="nearbyTalk" data-action="talk" style="display:none">Falar / E</button><button data-action="complain">Reclamar / Espaço</button><button data-action="paper">Atirar papel / T</button><button data-action="cup">Atirar copo / G</button><button data-action="clean">Apanhar lixo / X</button><button data-action="audio">Voz: ligada</button></div>
+<div id="gameControls" aria-label="Ações do jogo"><button id="nearbyTalk" data-action="talk" style="display:none">Falar / E</button><button data-action="complain">Reclamar / Espaço</button><button data-action="paper">Atirar papel / T</button><button data-action="cup">Atirar copo / G</button><button data-action="clean">Apanhar lixo / X</button><button id="audio" data-action="audio">Voz: ligada</button></div>
 <script>
 (()=>{
 const c=document.getElementById('game'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
