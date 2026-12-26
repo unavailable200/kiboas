@@ -222,7 +222,7 @@ function drawAngolan(x,y,t){
 }
 function drawFatMan(x,y,t,pose='lean'){
  ctx.save();ctx.translate(x,y);ctx.scale(1.08,1.08);
- const seated=pose==='sleep'||pose==='complain';
+ const seated=pose==='sleep'||pose==='complain',sleeping=pose==='sleep'||pose==='standSleep';
  if(seated){ctx.fillStyle='#344b57';ctx.fillRect(-47,-73,8,72);ctx.fillRect(-42,-17,84,8);ctx.fillRect(-37,-12,7,17);ctx.fillRect(31,-12,7,17);ctx.fillStyle='#536d79';ctx.fillRect(-43,-69,5,49);}
  ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(0,0,45,9,0,0,Math.PI*2);ctx.fill();
  if(seated){ctx.strokeStyle='#283c51';ctx.lineWidth=13;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-14,-29);ctx.lineTo(-29,-5);ctx.moveTo(14,-29);ctx.lineTo(30,-5);ctx.stroke();ctx.fillStyle='#202a34';ctx.fillRect(-38,-6,23,7);ctx.fillRect(22,-6,23,7);}
@@ -238,11 +238,11 @@ function drawFatMan(x,y,t,pose='lean'){
  ctx.fillStyle='#5a4638';ctx.beginPath();ctx.arc(0,headY-8,24,Math.PI,Math.PI*2);ctx.fill();
  ctx.strokeStyle='#9a6d58';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-15,headY+3);ctx.lineTo(-5,headY+5);ctx.moveTo(5,headY+5);ctx.lineTo(15,headY+3);ctx.stroke();
  ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-8,headY+1,5,3,0,0,Math.PI*2);ctx.ellipse(8,headY+1,5,3,0,0,Math.PI*2);ctx.fill();
- if(pose==='sleep'){ctx.strokeStyle='#26323a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-13,headY+1);ctx.lineTo(-4,headY+1);ctx.moveTo(4,headY+1);ctx.lineTo(13,headY+1);ctx.stroke();}
+ if(sleeping){ctx.strokeStyle='#26323a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-13,headY+1);ctx.lineTo(-4,headY+1);ctx.moveTo(4,headY+1);ctx.lineTo(13,headY+1);ctx.stroke();}
  else{ctx.fillStyle='#26323a';ctx.beginPath();ctx.arc(-8,headY+1,2,0,Math.PI*2);ctx.arc(8,headY+1,2,0,Math.PI*2);ctx.fill();}
  ctx.strokeStyle='#713d37';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,headY+13,7,0,Math.PI);ctx.stroke();
  ctx.fillStyle='#172630';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('SR. GORDO',0,16);
- if(pose==='sleep'){let p=1+Math.sin(t*.12)*.18;ctx.save();ctx.translate(38,headY-18);ctx.rotate(-.16);ctx.scale(p,p);ctx.fillStyle='#fff';ctx.font='bold 48px sans-serif';ctx.fillText('Z',0,0);ctx.font='bold 34px sans-serif';ctx.fillText('z',36,-32);ctx.font='bold 24px sans-serif';ctx.fillText('z',62,-56);ctx.restore();ctx.fillStyle='#dce8ed';ctx.font='bold 12px sans-serif';ctx.fillText('RONC...',48,headY+36);}
+ if(sleeping){let p=1+Math.sin(t*.12)*.18;ctx.save();ctx.translate(38,headY-18);ctx.rotate(-.16);ctx.scale(p,p);ctx.fillStyle='#fff';ctx.font='bold 48px sans-serif';ctx.fillText('Z',0,0);ctx.font='bold 34px sans-serif';ctx.fillText('z',36,-32);ctx.font='bold 24px sans-serif';ctx.fillText('z',62,-56);ctx.restore();ctx.fillStyle='#dce8ed';ctx.font='bold 12px sans-serif';ctx.fillText('RONC...',48,headY+36);}
  ctx.restore();
 }
 function render(){ctx.clearRect(0,0,1280,720);drawFloor();
@@ -282,13 +282,15 @@ function render(){ctx.clearRect(0,0,1280,720);drawFloor();
  let fatPose='lean';
  if(fatEntered){fatSleepTick++;
   if(fatSleepTick<180)fatPose='lean';
-  else if(fatSleepTick<510)fatPose='sleep';
-  else if(fatSleepTick<690)fatPose='complain';
-  else if(fatSleepTick<1010)fatPose='sleep';
+  else if(fatSleepTick<360)fatPose='standSleep';
+  else if(fatSleepTick<600)fatPose='sleep';
+  else if(fatSleepTick<780)fatPose='complain';
+  else if(fatSleepTick<1100)fatPose='sleep';
   else{fatSleepTick=0;fatPose='lean';}
-  if(fatSleepTick===180)say('Ai... um instantinho sentado. As pernas já não aguentam isto.','Senhor Gordo');
-  if(fatSleepTick===510)say('Eh pá... está difícil, está difícil. Assim não dá. Vou mas é pôr baixa, que isto está a dar cabo de mim!','Senhor Gordo');
-  if(fatSleepTick===690)say('Só mais cinco minutos... se me chamarem, digam que estou em reunião com a cadeira.','Senhor Gordo');
+  if(fatSleepTick===180)say('Só vou fechar os olhos um segundo... estou mesmo a cair para o lado.','Senhor Gordo');
+  if(fatSleepTick===360)say('Ai, não... as pernas falharam. Vou sentar-me, que isto está difícil.','Senhor Gordo');
+  if(fatSleepTick===600)say('Eh pá... está difícil, está difícil. Assim não dá. Vou mas é pôr baixa, que isto está a dar cabo de mim!','Senhor Gordo');
+  if(fatSleepTick===780)say('Só mais cinco minutos... se me chamarem, digam que estou em reunião com a cadeira.','Senhor Gordo');
   drawFatMan(fatX,620,frame,fatPose);
  }
  // old lady fixed beside desk
