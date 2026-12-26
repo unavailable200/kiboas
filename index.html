@@ -28,6 +28,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10191d}
 <div id="eHint" style="display:none;position:fixed;z-index:6;right:22px;bottom:20px;width:42px;height:42px;place-items:center;border:1px solid #ffffff70;border-radius:50%;background:#10212cdd;color:#fff;font-weight:900;font-size:19px;box-shadow:0 4px 16px #0006">E</div>
 <script src="js/character-branding.js"></script>
 <script src="js/facial-expressions.js"></script>
+<script src="js/scene-life.js"></script>
 <script>
 (()=>{
 const c=document.getElementById('game'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
@@ -319,6 +320,8 @@ function render(){
  const shade=ctx.createLinearGradient(0,0,0,720);shade.addColorStop(0,'rgba(9,20,25,.08)');shade.addColorStop(.58,'rgba(9,20,25,0)');shade.addColorStop(1,'rgba(7,15,19,.34)');ctx.fillStyle=shade;ctx.fillRect(0,0,1280,720);
  // Carrinha de entregas entra e estaciona no corredor da lavandaria.
  if(!vanParked){vanX=Math.min(105,vanX+1.25);if(vanX>=105)vanParked=true;}drawVan(vanX,490);
+ // Elementos vivos do espaço: balde, rato, porta em movimento e roupa no estendal.
+ if(window.KiboasSceneLife)window.KiboasSceneLife.draw(ctx,frame);
  // Sombra de contacto e pequenos objetos de lixo que o jogador pode apanhar.
  litter.forEach(item=>{ctx.save();ctx.translate(item.x,item.y);ctx.rotate(item.r);ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(2,8,12,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=item.kind==='copo'?'#dce8e7':item.kind==='papel'?'#f4eee0':'#b8a47a';ctx.beginPath();if(item.kind==='copo'){ctx.moveTo(-7,-12);ctx.lineTo(7,-12);ctx.lineTo(5,7);ctx.lineTo(-5,7)}else{ctx.moveTo(-10,-7);ctx.lineTo(8,-10);ctx.lineTo(11,7);ctx.lineTo(-8,9)}ctx.closePath();ctx.fill();ctx.strokeStyle='#657078';ctx.stroke();ctx.restore()});
  // Roupa a cair discretamente da zona da rouparia, sem desenhar uma segunda lavandaria artificial.
